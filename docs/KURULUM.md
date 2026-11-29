@@ -119,6 +119,14 @@ Kayıtlarınız ve ayarlarınız korunur. Yedek klasöründe en yeni 14 yedek tu
 - Bir dakika bekleyin. Vyxum hâlâ açılmazsa bir uyarı gösterir. **Yeniden dene** düğmesine tıklayın.
 - Bilgisayarı yeniden başlatın. Çoğu durumda bu sorunu çözer.
 
+**Bayi ya da destek ayrıntı istiyor.**
+Bir destek paketi oluşturup dosyayı gönderin:
+1. Vyxum'un kurulu olduğu bilgisayarda **Ayarlar**'ı, sonra **Hakkında**'yı açın.
+2. **Destek paketi** bölümünde **Destek paketi oluştur** düğmesine tıklayın. Tarayıcı `vyxum-support-<tarih>-<saat>.zip` adlı bir dosya kaydeder (genellikle İndirilenler klasörüne).
+3. Bu dosyayı e-postayla bayinize ya da destek kişisine gönderin.
+
+Pakette sürüm, ayarlar (parolalar, anahtarlar ve belirteçler `***` ile değiştirilir), modüllerin, lisansın ve cihazların durumu, son yedekler ve son uyarılar ile hatalar bulunur. Tartım kaydı, ürün listesi ve veritabanı bulunmaz. Yalnızca Vyxum'un kurulu olduğu bilgisayarda oluşturulabilir. Vyxum bunu hiçbir yere göndermez; dosyayı siz gönderirsiniz.
+
 **Kayıtlarım ve ayarlarım nerede?**
 Bütün veriler `C:\ProgramData\Vyxum` klasöründedir:
 - `vyxum.db`: kayıtlar (veritabanı);

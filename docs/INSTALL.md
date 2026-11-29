@@ -119,6 +119,14 @@ Your records and settings are kept. The backups folder keeps the newest 14 backu
 - Wait one minute. If Vyxum still does not start, it shows a message. Click **Try again**.
 - Restart the computer. This solves the problem in most cases.
 
+**The dealer or support asks for details.**
+Make a support bundle and send the file:
+1. On the computer where Vyxum is installed, open **Settings**, then **About**.
+2. In the **Support bundle** section, click **Create support bundle**. The browser saves a file named `vyxum-support-<date>-<time>.zip` (usually in the Downloads folder).
+3. E-mail that file to your dealer or support person.
+
+The bundle holds the version, the settings (passwords, keys and tokens are replaced by `***`), the state of modules, license and devices, the last backups, and recent warnings and errors. It holds no weighing records, no product list and no database. It can only be made on the computer where Vyxum is installed. Vyxum does not send it anywhere; you send it yourself.
+
 **Where are my records and settings?**
 All data is in the folder `C:\ProgramData\Vyxum`:
 - `vyxum.db`: the records (the database);
