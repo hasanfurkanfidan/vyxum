@@ -271,6 +271,9 @@ public class MigrationTests
                 {
                     new DropColumnOperation { Table = "prd_Products", Name = "SaleUnit" },
                     new DropColumnOperation { Table = "prd_Products", Name = "UnitCost" },
+                    new DropIndexOperation { Table = "prd_Products", Name = "IX_prd_Products_Barcode" },
+                    new DropColumnOperation { Table = "prd_Products", Name = "Barcode" },
+                    new DropColumnOperation { Table = "prd_Products", Name = "LotTracking" },
                 };
                 var productMigrations = products.GetService<IMigrationsAssembly>();
                 var productsFirst = productMigrations.CreateMigration(productMigrations.Migrations.First().Value, products.Database.ProviderName!);
