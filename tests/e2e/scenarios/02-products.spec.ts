@@ -21,6 +21,8 @@ test('Products: add a card, refuse a duplicate PLU, find by PLU', async ({ page,
     await page.getByLabel(t('products.SaleUnit'), { exact: true }).selectOption('Piece');
     await expect(page.getByText(t('products.SaleUnitHint'))).toBeVisible();
     await page.getByLabel(t('products.Barcode'), { exact: true }).fill('8690000030017');
+    await page.getByLabel(t('products.Sku'), { exact: true }).fill('STK-URN-003');
+    await expect(page.getByLabel(t('products.Sku'), { exact: true })).toHaveAccessibleDescription(t('products.SkuHint'));
     await page.getByLabel(t('products.LotTracking'), { exact: true }).check();
     await shot('yeni-urun-formu');
     await page.getByRole('button', { name: exact(t('products.Save')) }).click();
@@ -28,6 +30,7 @@ test('Products: add a card, refuse a duplicate PLU, find by PLU', async ({ page,
     await expect(page.getByText('Lor peyniri 250 g').first()).toBeVisible();
     // What was saved comes back in the card.
     await expect(page.getByLabel(t('products.Barcode'), { exact: true })).toHaveValue('8690000030017');
+    await expect(page.getByLabel(t('products.Sku'), { exact: true })).toHaveValue('STK-URN-003');
     await expect(page.getByLabel(t('products.LotTracking'), { exact: true })).toBeChecked();
     await shot('yeni-urun-kaydedildi');
   });
@@ -57,5 +60,14 @@ test('Products: add a card, refuse a duplicate PLU, find by PLU', async ({ page,
     await expect(page.getByLabel(t('products.Barcode'), { exact: true })).toHaveValue('8690000030017');
     await expect(page.getByLabel(t('products.LotTracking'), { exact: true })).toBeChecked();
     await shot('barkod-ile-arama');
+  });
+
+  await test.step('The stock code finds it too, and is still there after a reload', async () => {
+    await page.goto('/products');
+    await page.getByPlaceholder(t('products.SearchPlaceholder')).fill('stk-urn-003');
+    await expect(page.getByText('Kaşar 1 kg')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Lor peyniri 250 g' }).click();
+    await expect(page.getByLabel(t('products.Sku'), { exact: true })).toHaveValue('STK-URN-003');
+    await shot('stok-kodu-ile-arama');
   });
 });
