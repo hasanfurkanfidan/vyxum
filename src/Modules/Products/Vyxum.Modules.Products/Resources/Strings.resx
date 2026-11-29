@@ -112,4 +112,6 @@
   <data name="ImportResult" xml:space="preserve"><value>{0} added, {1} updated, {2} unchanged, {3} skipped, {4} with errors.</value></data>
   <data name="ImportAnother" xml:space="preserve"><value>Import another file</value></data>
   <data name="ImportClose" xml:space="preserve"><value>Close</value></data>
+  <data name="ImportChooseFile" xml:space="preserve"><value>Choose file</value></data>
+  <data name="ImportNoFileChosen" xml:space="preserve"><value>No file chosen</value></data>
 </root>

@@ -112,4 +112,6 @@
   <data name="ImportResult" xml:space="preserve"><value>{0} eklendi, {1} güncellendi, {2} değişmedi, {3} atlandı, {4} hatalı.</value></data>
   <data name="ImportAnother" xml:space="preserve"><value>Başka dosya aktar</value></data>
   <data name="ImportClose" xml:space="preserve"><value>Kapat</value></data>
+  <data name="ImportChooseFile" xml:space="preserve"><value>Dosya seç</value></data>
+  <data name="ImportNoFileChosen" xml:space="preserve"><value>Dosya seçilmedi</value></data>
 </root>

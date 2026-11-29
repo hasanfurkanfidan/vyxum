@@ -165,18 +165,25 @@ export function ProductImport({ onImported, onClose }: ProductImportProps) {
           </div>
 
           <div className="field">
-            <label className="field__label" htmlFor={fileId}>
-              {t('products.ImportFile')}
-            </label>
-            <input
-              key={fileKey}
-              id={fileId}
-              className="input product-import__file"
-              type="file"
-              accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-              disabled={phase === 'importing'}
-              onChange={(event) => chooseFile(event.target.files?.[0] ?? null)}
-            />
+            <span className="field__label">{t('products.ImportFile')}</span>
+            <div className="product-import__picker">
+              <label className="button product-import__choose" htmlFor={fileId}>
+                {t('products.ImportChooseFile')}
+              </label>
+              <input
+                key={fileKey}
+                id={fileId}
+                className="product-import__input"
+                type="file"
+                aria-label={t('products.ImportFile')}
+                accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                disabled={phase === 'importing'}
+                onChange={(event) => chooseFile(event.target.files?.[0] ?? null)}
+              />
+              <span className="product-import__file-name" aria-live="polite">
+                {file ? file.name : t('products.ImportNoFileChosen')}
+              </span>
+            </div>
           </div>
 
           <div className="product-import__update">

@@ -226,3 +226,48 @@
 .product-import__actions .button {
   min-height: 46px;
 }
+
+/* Localized file picker: the native input is hidden but stays focusable, and its button shows the focus ring. */
+.product-import__picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+
+.product-import__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.product-import__choose {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.product-import__picker:has(.product-import__input:focus-visible) .product-import__choose {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.product-import__file-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-small);
+  color: var(--color-ink-muted);
+}
+
+/* The status column holds the word and, for an error row, its reasons on their own lines. */
+.product-import__rows td:last-child {
+  min-width: 150px;
+}
+
+.product-import__errors {
+  display: block;
+}
