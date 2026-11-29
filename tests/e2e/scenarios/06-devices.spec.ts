@@ -18,3 +18,23 @@ test('Devices: the scale is listed, connected, and can be renamed', async ({ pag
   await expect(page.getByRole('row').filter({ hasText: 'Paketleme terazisi' })).toContainText(t('shell.Connected'), { timeout: 20_000 });
   await shot('cihaz-adi-degisti');
 });
+
+/** Settings, Devices: the sound section lists the scale; sound is turned off for it, saved, and read back after a reload. */
+test('Devices: the operator sound of the scale can be turned off and is kept', async ({ page, t, shot }) => {
+  await page.goto('/settings/devices');
+  const section = page.getByRole('region', { name: t('sound.Title') });
+  await expect(section).toBeVisible();
+  const enabled = section.getByRole('checkbox').first();
+  await expect(enabled).toBeChecked();
+  await expect(section.getByRole('combobox').first()).toHaveValue('medium');
+  await expectCleanScreen(page);
+  await shot('ses-bolumu');
+
+  await enabled.uncheck();
+  await section.getByRole('button', { name: exact(t('sound.Save')) }).first().click();
+  await expect(section.getByText(t('sound.Saved'))).toBeVisible();
+  await shot('ses-kapali-kaydedildi');
+
+  await page.reload();
+  await expect(page.getByRole('region', { name: t('sound.Title') }).getByRole('checkbox').first()).not.toBeChecked();
+});
