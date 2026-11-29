@@ -471,6 +471,38 @@ describe('weighing screen', () => {
     expect(screen.queryByText(/kaydedildi/)).not.toBeInTheDocument();
   });
 
+  it('marks the lot as required for a lot-tracked product and shows the server refusal at the field', async () => {
+    const tracked: WeighingProduct = { ...pistachio, lotTracking: true };
+    let calls = 0;
+    const fetchMock = setup({
+      products: [tracked],
+      routes: {
+        'POST /api/weighing/records': () => {
+          calls += 1;
+          return calls === 1
+            ? jsonResponse({ errors: { lot: ['weighing.LotRequired'] } }, 400)
+            : jsonResponse(record(), 201);
+        },
+      },
+    });
+    const user = userEvent.setup();
+    renderWeighing();
+    await liveNet();
+    await user.click(await screen.findByRole('button', { name: /0417/ }));
+    expect(screen.getByText('Parti numarası zorunlu')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Tartımı kaydet' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Bu ürün parti takipli. Parti numarası girin.');
+    expect(screen.queryByText(/kaydedildi/)).not.toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('Parti'), 'L-7');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByText('Parti numarası zorunlu')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Tartımı kaydet' }));
+    expect(await screen.findByText('000142 kaydedildi')).toBeInTheDocument();
+    expect(postBodies(fetchMock, '/api/weighing/records')[1]).toMatchObject({ lot: 'L-7' });
+  });
+
   it('lists the recent weighings of the device', async () => {
     const fetchMock = setup({ recent: [record(), record({ id: 141, number: '000141', productName: null, net: '0.504', status: 'Cancelled' })] });
     renderWeighing();

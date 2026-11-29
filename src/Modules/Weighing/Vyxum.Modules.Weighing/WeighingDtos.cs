@@ -104,6 +104,7 @@ public sealed record WeighingRecordListDto(IReadOnlyList<WeighingRecordDto> Item
 /// <param name="TargetWeight">Target weight in kg, e.g. "0.250".</param>
 /// <param name="LowerTolerance">Allowed amount below the target in kg.</param>
 /// <param name="UpperTolerance">Allowed amount above the target in kg.</param>
+/// <param name="LotTracking">A record of this product needs a lot.</param>
 public sealed record WeighingProductDto(
     Guid Id,
     string Code,
@@ -114,7 +115,8 @@ public sealed record WeighingProductDto(
     string? BarcodePrefix,
     string? TargetWeight,
     string? LowerTolerance,
-    string? UpperTolerance);
+    string? UpperTolerance,
+    bool LotTracking = false);
 
 /// <summary>Weighing settings for the screen.</summary>
 /// <param name="RequireStable">Only a stable weight can be recorded.</param>
@@ -243,4 +245,7 @@ public static class WeighingErrors
 
     /// <summary>The lot is too long.</summary>
     public const string LotTooLong = "weighing.LotTooLong";
+
+    /// <summary>The product is tracked by lot and the record has none.</summary>
+    public const string LotRequired = "weighing.LotRequired";
 }

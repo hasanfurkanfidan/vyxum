@@ -32,6 +32,7 @@ public sealed class ProductSavedHandler(WeighingDbContext db) : IIntegrationEven
         product.PackageTare = integrationEvent.PackageTare;
         product.ShelfLifeDays = integrationEvent.ShelfLifeDays;
         product.BarcodePrefix = integrationEvent.BarcodePrefix;
+        product.LotTracking = integrationEvent.LotTracking ?? false;
         product.IsActive = integrationEvent.IsActive;
         product.TargetWeight = integrationEvent.TargetWeight;
         product.LowerTolerance = integrationEvent.LowerTolerance;

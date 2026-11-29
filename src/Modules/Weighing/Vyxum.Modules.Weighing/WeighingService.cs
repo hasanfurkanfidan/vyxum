@@ -45,6 +45,13 @@ public sealed class WeighingService(
             return WeighingResult.Ok(WeighingMapper.ToDto(existing), created: false);
         }
 
+        // A product tracked by lot needs a lot. An unknown product is left to BuildAsync to refuse.
+        if (input.Lot is null && input.ProductId is { } lotProductId
+            && await db.Products.AsNoTracking().AnyAsync(p => p.ProductId == lotProductId && p.LotTracking, cancellationToken))
+        {
+            return WeighingResult.Invalid(new() { ["lot"] = [WeighingErrors.LotRequired] });
+        }
+
         var outcome = await BuildAsync(input, cancellationToken);
         if (outcome.Rejection is not null)
         {

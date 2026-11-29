@@ -355,7 +355,10 @@ export function WeighingPage() {
 
   // Lot
   const [lot, setLot] = useState(() => readStored(lotStorageKey) ?? '');
+  // The server refused the save because a lot-tracked product has no lot: its message, shown by the field.
+  const [lotError, setLotError] = useState<string | null>(null);
   const changeLot = (value: string) => {
+    setLotError(null);
     setLot(value);
     writeStored(lotStorageKey, value);
   };
@@ -436,6 +439,7 @@ export function WeighingPage() {
           receivedAt: '',
         }
       : (current?.lastWeight ?? null);
+  const lotNeeded = product?.lotTracking === true && lot.trim() === '';
   const shown = preview(weight, product, stationTare);
   const connected = (current?.state === 'Connected' && !streamLost) || (practiceOn && practiceScaleOn);
   const stable = weight?.state === 'Stable' && weight.value !== null;
@@ -474,6 +478,7 @@ export function WeighingPage() {
       reading: weight && weight.value !== null ? { value: weight.value, unit: weight.unit, receivedAt: weight.receivedAt } : null,
       ...(printLabel ? { printLabel: true } : {}),
     };
+    setLotError(null);
     showNotice({ tone: 'info', key: 'weighing.Saving' });
 
     // Retried with the same request id, so a lost answer never saves twice.
@@ -502,6 +507,12 @@ export function WeighingPage() {
           continue;
         }
         console.error('Saving the weighing failed.', error);
+        const lotRefusal = error instanceof ValidationError ? error.forField('lot')[0] : undefined;
+        if (lotRefusal) {
+          setLotError(lotRefusal);
+          showNotice(null);
+          break;
+        }
         showNotice({ tone: 'warning', key: saveErrorKey(error) });
         break;
       }
@@ -853,8 +864,14 @@ export function WeighingPage() {
                 value={lot}
                 maxLength={64}
                 onChange={(event) => changeLot(event.target.value)}
+                {...(lotNeeded ? { required: true, 'aria-invalid': lotError !== null, 'aria-describedby': 'weighing-lot-hint' } : {})}
               />
             </label>
+            {lotError ? (
+              <p className="field__hint" id="weighing-lot-hint" role="alert">{t(lotError)}</p>
+            ) : lotNeeded ? (
+              <p className="field__hint" id="weighing-lot-hint">{t('weighing.LotRequiredHint')}</p>
+            ) : null}
           </section>
 
           {productsAvailable ? (

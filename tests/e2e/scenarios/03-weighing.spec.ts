@@ -37,7 +37,7 @@ test.describe('Weighing', () => {
     await shot('asiri-yuk');
   });
 
-  test('Target gauge and saving a record with product and lot', async ({ page, t, shot, scale }) => {
+  test('Target gauge and saving a record with product and lot', async ({ page, t, shot, scale, allowedBrowserErrors }) => {
     await page.goto('/');
     await page.getByRole('region', { name: t('weighing.ProductSelection') }).getByText('Lor peyniri 250 g').click();
     await expect(page.getByLabel(t('weighing.Target'))).toBeVisible();
@@ -51,6 +51,13 @@ test.describe('Weighing', () => {
     await scale.set({ value: 252, unit: 'g', state: 'stable' });
     await expect(page.getByText(t('weighing.TargetWithin'))).toBeVisible();
     await shot('hedef-icinde');
+
+    allowedBrowserErrors.push(/Saving the weighing failed/);
+    // The product is tracked by lot: without a lot the server refuses the record and the field says why.
+    await expect(page.getByText(t('weighing.LotRequiredHint'))).toBeVisible();
+    await page.getByRole('button', { name: exact(t('weighing.SaveRecord')) }).click();
+    await expect(page.getByRole('alert').filter({ hasText: t('weighing.LotRequired') })).toBeVisible();
+    await shot('parti-zorunlu-reddedildi');
 
     await page.getByLabel(t('weighing.Lot'), { exact: true }).fill('P-2026-001');
     await page.getByRole('button', { name: exact(t('weighing.SaveRecord')) }).click();

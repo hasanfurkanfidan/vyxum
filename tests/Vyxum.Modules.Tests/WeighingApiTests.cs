@@ -28,8 +28,9 @@ public class WeighingApiTests
         bool isActive = true,
         decimal? target = null,
         decimal? lower = null,
-        decimal? upper = null) =>
-        new(id, code, name, unitPrice, packageTare, 30, "28", isActive, target, lower, upper);
+        decimal? upper = null,
+        bool? lotTracking = null) =>
+        new(id, code, name, unitPrice, packageTare, 30, "28", isActive, target, lower, upper, LotTracking: lotTracking);
 
     private static async Task<JsonElement> CreateAsync(WeighingTestApp app, object body)
     {
@@ -735,6 +736,53 @@ public class WeighingApiTests
     [Theory]
     [InlineData(DatabaseProvider.Sqlite)]
     [InlineData(DatabaseProvider.SqlServer)]
+    public async Task A_lot_tracked_product_needs_a_lot(DatabaseProvider provider)
+    {
+        await using var app = await WeighingTestApp.StartAsync(provider);
+        await app.DeliverAsync(Product(Pistachio, lotTracking: true));
+        await app.DeliverAsync(Product(Cashew, code: "0203", lotTracking: false));
+        app.Scale.Set(Scale, 1.260m, "kg");
+
+        foreach (var lot in new string?[] { null, "", "   " })
+        {
+            var (response, json) = await app.SendAsync(HttpMethod.Post, "/api/weighing/records", Body(productId: Pistachio, lot: lot));
+            response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+            ErrorKeys(json, "lot").ShouldBe([WeighingErrors.LotRequired]);
+        }
+
+        (await app.WithDbAsync(db => Task.FromResult(db.Records.Count()))).ShouldBe(0);
+        (await app.OutboxAsync()).ShouldBeEmpty();
+
+        Str(await CreateAsync(app, Body(productId: Pistachio, lot: "L-1")), "lot").ShouldBe("L-1");
+        Str(await CreateAsync(app, Body(productId: Cashew)), "lot").ShouldBeNull();
+        Str(await CreateAsync(app, Body()), "lot").ShouldBeNull();
+
+        var (_, products) = await app.SendAsync(HttpMethod.Get, "/api/weighing/products");
+        products.EnumerateArray().Single(p => p.GetProperty("id").GetGuid() == Pistachio).GetProperty("lotTracking").GetBoolean().ShouldBeTrue();
+        products.EnumerateArray().Single(p => p.GetProperty("id").GetGuid() == Cashew).GetProperty("lotTracking").GetBoolean().ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData(DatabaseProvider.Sqlite)]
+    [InlineData(DatabaseProvider.SqlServer)]
+    public async Task The_product_copy_stores_lot_tracking_and_an_old_event_means_not_tracked(DatabaseProvider provider)
+    {
+        await using var app = await WeighingTestApp.StartAsync(provider);
+        var t0 = DateTime.UtcNow;
+        await app.DeliverAsync(Product(Pistachio, lotTracking: true), t0);
+        (await app.WithDbAsync(db => Task.FromResult(db.Products.Single(p => p.ProductId == Pistachio).LotTracking))).ShouldBeTrue();
+
+        // A newer event from a sender that does not know the field switches it off.
+        await app.DeliverAsync(Product(Pistachio, lotTracking: null), t0.AddSeconds(1));
+        (await app.WithDbAsync(db => Task.FromResult(db.Products.Single(p => p.ProductId == Pistachio).LotTracking))).ShouldBeFalse();
+
+        app.Scale.Set(Scale, 1.260m, "kg");
+        await CreateAsync(app, Body(productId: Pistachio));
+    }
+
+    [Theory]
+    [InlineData(DatabaseProvider.Sqlite)]
+    [InlineData(DatabaseProvider.SqlServer)]
     public async Task Product_events_upsert_the_local_copy_idempotently(DatabaseProvider provider)
     {
         await using var app = await WeighingTestApp.StartAsync(provider);
@@ -952,7 +1000,7 @@ public class WeighingApiTests
             "Zero", "ProductSearch", "NoProduct", "Lot", "RecentRecords", "AllRecords", "Saved", "Cancelled", "CancelRecord", "CancelReason",
             "CancelConfirm", "Date", "Time", "RecordNo", "Plu", "Product", "Operator", "Status", "AllProducts", "ExportExcel", "ValidSummary",
             "CancelledNotInTotals", "Device", "SelectDevice", "Saving", "SaveFailed", "Retrying", "ZeroDone", "ZeroNotSupported",
-            "ZeroRejected", "ZeroUnavailable", "Total", "TargetWeight", "LowerTolerance", "UpperTolerance",
+            "ZeroRejected", "ZeroUnavailable", "LotRequired", "LotRequiredHint", "Total", "TargetWeight", "LowerTolerance", "UpperTolerance",
         ]))
         {
             WeighingStrings.Get(key, english).ShouldNotBeNullOrWhiteSpace(key);

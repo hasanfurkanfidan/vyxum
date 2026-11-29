@@ -139,6 +139,9 @@ public sealed class WeighingProduct
     /// <summary>Barcode prefix.</summary>
     public string? BarcodePrefix { get; set; }
 
+    /// <summary>Whether a weighing record of this product needs a lot.</summary>
+    public bool LotTracking { get; set; }
+
     /// <summary>Whether the product can be weighed.</summary>
     public bool IsActive { get; set; }
 

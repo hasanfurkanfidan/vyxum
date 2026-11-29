@@ -4,6 +4,7 @@ import { formatDecimal } from '../lib/format';
 import { listProducts, type Product } from '../lib/products';
 import { PageHeader } from '../shell/PageHeader';
 import { ProductCard } from './ProductCard';
+import { ProductImport } from './ProductImport';
 import '../styles/products.css';
 
 const searchDelayMs = 250;
@@ -35,6 +36,7 @@ export function ProductsPage() {
   const [status, setStatus] = useState<ListStatus>('loading');
   const [card, setCard] = useState<CardState | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
   const cardKey = useRef(0);
   const query = useDebounced(search, searchDelayMs);
   const [reloadTick, setReloadTick] = useState(0);
@@ -59,11 +61,13 @@ export function ProductsPage() {
   const refresh = useCallback(() => setReloadTick((tick) => tick + 1), []);
 
   const select = (product: Product) => {
+    setImportOpen(false);
     setSelectedId(product.id);
     setCard({ key: ++cardKey.current, product });
   };
 
   const addProduct = () => {
+    setImportOpen(false);
     setSelectedId(null);
     setCard({ key: ++cardKey.current, product: null });
   };
@@ -77,6 +81,12 @@ export function ProductsPage() {
     [refresh],
   );
 
+  const openImport = () => {
+    setSelectedId(null);
+    setCard(null);
+    setImportOpen(true);
+  };
+
   const count = items === null ? null : t('products.CountSuffix').replace('{0}', String(items.length));
   const eyebrow = count === null ? t('products.Breadcrumb') : `${t('products.Breadcrumb')} / ${count}`;
   const dash = '–';
@@ -87,9 +97,14 @@ export function ProductsPage() {
         title={t('products.Title')}
         eyebrow={eyebrow}
         actions={
-          <button type="button" className="button button--primary" onClick={addProduct}>
-            {t('products.AddProduct')}
-          </button>
+          <>
+            <button type="button" className="button" onClick={openImport}>
+              {t('products.ImportButton')}
+            </button>
+            <button type="button" className="button button--primary" onClick={addProduct}>
+              {t('products.AddProduct')}
+            </button>
+          </>
         }
       />
 
@@ -181,7 +196,11 @@ export function ProductsPage() {
           )}
         </section>
 
-        {card ? (
+        {importOpen ? (
+          <div className="products__card">
+            <ProductImport onImported={refresh} onClose={() => setImportOpen(false)} />
+          </div>
+        ) : card ? (
           <div className="products__card">
             <ProductCard key={card.key} product={card.product} onChanged={changed} />
           </div>

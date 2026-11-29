@@ -34,6 +34,9 @@ namespace Vyxum.Modules.Weighing.Migrations.Sqlite
                     b.Property<bool>("IsActive")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("LotTracking")
+                        .HasColumnType("INTEGER");
+
                     b.Property<decimal?>("LowerTolerance")
                         .HasPrecision(18, 4)
                         .HasColumnType("TEXT");

@@ -54,4 +54,64 @@
   <data name="Barcode" xml:space="preserve"><value>Barkod</value></data>
   <data name="LotTracking" xml:space="preserve"><value>Parti takibi</value></data>
   <data name="LotTrackingHint" xml:space="preserve"><value>Bu ürün parti (lot) numarasıyla izlenir.</value></data>
+  <data name="ImportColumnCode" xml:space="preserve"><value>PLU</value></data>
+  <data name="ImportColumnName" xml:space="preserve"><value>Ürün adı</value></data>
+  <data name="ImportColumnSaleUnit" xml:space="preserve"><value>Satış birimi</value></data>
+  <data name="ImportColumnUnitPrice" xml:space="preserve"><value>Birim fiyat (kg başına)</value></data>
+  <data name="ImportColumnUnitCost" xml:space="preserve"><value>Birim maliyet (kg başına)</value></data>
+  <data name="ImportColumnPackageTare" xml:space="preserve"><value>Ambalaj darası (kg)</value></data>
+  <data name="ImportColumnShelfLifeDays" xml:space="preserve"><value>Raf ömrü (gün)</value></data>
+  <data name="ImportColumnTargetWeight" xml:space="preserve"><value>Hedef ağırlık (kg)</value></data>
+  <data name="ImportColumnLowerTolerance" xml:space="preserve"><value>Alt tolerans (kg)</value></data>
+  <data name="ImportColumnUpperTolerance" xml:space="preserve"><value>Üst tolerans (kg)</value></data>
+  <data name="ImportColumnBarcode" xml:space="preserve"><value>Barkod</value></data>
+  <data name="ImportColumnBarcodePrefix" xml:space="preserve"><value>Barkod öneki</value></data>
+  <data name="ImportColumnLotTracking" xml:space="preserve"><value>Parti takibi</value></data>
+  <data name="ImportColumnIngredients" xml:space="preserve"><value>İçindekiler</value></data>
+  <data name="ImportExampleName" xml:space="preserve"><value>Kavrulmuş kaju</value></data>
+  <data name="ImportExampleIngredients" xml:space="preserve"><value>Kaju*, tuz</value></data>
+  <data name="ImportKg" xml:space="preserve"><value>kg</value></data>
+  <data name="ImportPiece" xml:space="preserve"><value>adet</value></data>
+  <data name="ImportYes" xml:space="preserve"><value>Evet</value></data>
+  <data name="ImportNo" xml:space="preserve"><value>Hayır</value></data>
+  <data name="ImportNoFile" xml:space="preserve"><value>Bir Excel (.xlsx) dosyası seçin.</value></data>
+  <data name="ImportNotXlsx" xml:space="preserve"><value>Geçerli bir Excel (.xlsx) dosyası seçin; bu dosya okunamıyor.</value></data>
+  <data name="ImportTooLarge" xml:space="preserve"><value>Daha küçük bir dosya seçin.</value></data>
+  <data name="ImportTooManyRows" xml:space="preserve"><value>Dosyayı daha küçük dosyalara bölün; çok fazla satırı var.</value></data>
+  <data name="ImportMissingColumns" xml:space="preserve"><value>İlk satıra PLU ve Ürün adı sütunlarını ekleyin.</value></data>
+  <data name="ImportConflict" xml:space="preserve"><value>Yeniden deneyin; başka bir değişiklik aynı anda bir PLU kodunu aldı.</value></data>
+  <data name="ImportDuplicateCode" xml:space="preserve"><value>Her PLU kodunu dosyada yalnız bir kez kullanın.</value></data>
+  <data name="ImportInvalidSaleUnit" xml:space="preserve"><value>kg veya adet yazın.</value></data>
+  <data name="ImportInvalidYesNo" xml:space="preserve"><value>Evet veya Hayır yazın.</value></data>
+  <data name="ImportButton" xml:space="preserve"><value>Excel'den içe aktar</value></data>
+  <data name="ImportTitle" xml:space="preserve"><value>Excel'den ürün içe aktar</value></data>
+  <data name="ImportIntro" xml:space="preserve"><value>Birçok ürünü bir Excel dosyasından tek seferde ekleyin veya güncelleyin. İlk satırda sütun adları olur; yalnız PLU ve Ürün adı zorunludur.</value></data>
+  <data name="ImportDownloadTemplate" xml:space="preserve"><value>Şablonu indir</value></data>
+  <data name="ImportFile" xml:space="preserve"><value>Excel dosyası (.xlsx)</value></data>
+  <data name="ImportUpdateExisting" xml:space="preserve"><value>Var olan ürünleri güncelle</value></data>
+  <data name="ImportUpdateHint" xml:space="preserve"><value>Seçmezseniz PLU'su kayıtlı olan ürünlere dokunulmaz. Boş hücreler mevcut değeri korur.</value></data>
+  <data name="ImportReading" xml:space="preserve"><value>Dosya okunuyor</value></data>
+  <data name="ImportImporting" xml:space="preserve"><value>İçe aktarılıyor</value></data>
+  <data name="ImportCountNew" xml:space="preserve"><value>Yeni</value></data>
+  <data name="ImportCountUpdate" xml:space="preserve"><value>Güncellenecek</value></data>
+  <data name="ImportCountUnchanged" xml:space="preserve"><value>Değişmeyen</value></data>
+  <data name="ImportCountSkipped" xml:space="preserve"><value>Atlanan</value></data>
+  <data name="ImportCountErrors" xml:space="preserve"><value>Hatalı</value></data>
+  <data name="ImportColRow" xml:space="preserve"><value>Satır</value></data>
+  <data name="ImportColStatus" xml:space="preserve"><value>Durum</value></data>
+  <data name="ImportStatusNew" xml:space="preserve"><value>Yeni</value></data>
+  <data name="ImportStatusUpdate" xml:space="preserve"><value>Güncelle</value></data>
+  <data name="ImportStatusUnchanged" xml:space="preserve"><value>Değişmedi</value></data>
+  <data name="ImportStatusSkip" xml:space="preserve"><value>Atlandı, kayıtlı</value></data>
+  <data name="ImportStatusError" xml:space="preserve"><value>Hata</value></data>
+  <data name="ImportUnknownColumns" xml:space="preserve"><value>Yok sayılan sütunlar: {0}</value></data>
+  <data name="ImportAction" xml:space="preserve"><value>{0} ürünü içe aktar</value></data>
+  <data name="ImportNothing" xml:space="preserve"><value>İçe aktarılacak ürün yok.</value></data>
+  <data name="ImportErrorsNote" xml:space="preserve"><value>Hatalı satırlar atlanır; diğerleri içe aktarılır.</value></data>
+  <data name="ImportDone" xml:space="preserve"><value>İçe aktarma bitti</value></data>
+  <data name="ImportResult" xml:space="preserve"><value>{0} eklendi, {1} güncellendi, {2} değişmedi, {3} atlandı, {4} hatalı.</value></data>
+  <data name="ImportAnother" xml:space="preserve"><value>Başka dosya aktar</value></data>
+  <data name="ImportClose" xml:space="preserve"><value>Kapat</value></data>
+  <data name="ImportChooseFile" xml:space="preserve"><value>Dosya seç</value></data>
+  <data name="ImportNoFileChosen" xml:space="preserve"><value>Dosya seçilmedi</value></data>
 </root>

@@ -101,6 +101,13 @@ public class PermissionTests
         refusedJson.GetProperty("code").GetString().ShouldBe("products.NotAllowed");
         (await app.SendAsync(HttpMethod.Get, "/api/products")).Response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
+        // The Excel import changes products too.
+        using var importForm = new MultipartFormDataContent { { new ByteArrayContent([1, 2, 3]), "file", "products.xlsx" } };
+        (await app.Client.GetAsync("/api/products/import/template", TestContext.Current.CancellationToken)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await app.Client.PostAsync("/api/products/import/preview", importForm, TestContext.Current.CancellationToken)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        using var importForm2 = new MultipartFormDataContent { { new ByteArrayContent([1, 2, 3]), "file", "products.xlsx" } };
+        (await app.Client.PostAsync("/api/products/import", importForm2, TestContext.Current.CancellationToken)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+
         users.Allow(WeighingPermissions.Export, ProductsModule.EditPermission);
         using var file = await app.Client.GetAsync("/api/weighing/records/export", TestContext.Current.CancellationToken);
         file.StatusCode.ShouldBe(HttpStatusCode.OK);
