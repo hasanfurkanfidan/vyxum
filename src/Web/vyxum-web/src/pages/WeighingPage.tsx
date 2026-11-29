@@ -11,6 +11,8 @@ import { useCulture, useT } from '../i18n/I18nProvider';
 import { ApiError, RuleError, ruleErrorKey, ValidationError } from '../lib/api';
 import { formatDecimal, formatMoney, formatTime, formatWeight } from '../lib/format';
 import { weighingFlow } from '../lib/guide';
+import { playTone } from '../lib/sound';
+import { useStationSound } from '../lib/useStationSound';
 import { targetView } from '../lib/target';
 import {
   createRecord,
@@ -400,6 +402,8 @@ export function WeighingPage() {
     if (noticeTimer.current !== undefined) clearTimeout(noticeTimer.current);
     noticeTimer.current = undefined;
     setNotice(next);
+    if (next?.tone === 'positive') playTone('ok');
+    else if (next?.tone === 'warning') playTone('stop');
     if (next && clearAfterMs !== undefined) {
       noticeTimer.current = setTimeout(() => {
         if (mounted.current) setNotice(null);
@@ -407,6 +411,8 @@ export function WeighingPage() {
     }
   }, []);
   useEffect(() => () => clearTimeout(noticeTimer.current), []);
+
+  useStationSound(deviceId);
 
   // A station tare belongs to one scale.
   useEffect(() => setStationTare(null), [deviceId]);

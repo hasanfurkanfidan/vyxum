@@ -21,6 +21,7 @@ import {
   request,
   withQuery,
 } from '../lib/api';
+import { playTone } from '../lib/sound';
 import { formatDate, formatDateTime, formatDecimal, formatMoney, formatTime, formatWeight } from '../lib/format';
 import { useModules } from '../shell/ModulesProvider';
 import { PageHeader } from '../shell/PageHeader';
@@ -62,6 +63,8 @@ export const sdk = {
   GuideButton,
   PracticeBanner,
   useGuide,
+  /** Operator tones 'ok', 'stop' and 'done' with the station's sound setting (version 5). */
+  playTone,
   /** Address of the settings page where the user loads a license file. */
   licenseSettingsPath: routes.settingsLicense,
 } as const;

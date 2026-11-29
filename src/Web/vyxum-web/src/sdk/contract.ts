@@ -10,8 +10,9 @@
  * (see MODULE_SLOTS). The application knows the places, never the modules that fill them.
  * Version 4: the guide parts of the application's own screens: `GuideTarget`, `GuideButton`, `PracticeBanner` and
  * `useGuide` (the guide API at /api/guide is plain `apiGet` and `apiPost` for a module that needs more).
+ * Version 5: `playTone(tone)` plays the operator tones 'ok', 'stop' and 'done' with the station's sound setting.
  */
-export const SDK_VERSION = 4;
+export const SDK_VERSION = 5;
 
 /**
  * The named places of the application's screens that modules may fill (SDK 3). Each slot documents the props its
@@ -103,6 +104,8 @@ export const SDK_EXPORTS: readonly string[] = [
   'GuideButton',
   'PracticeBanner',
   'useGuide',
+  // Operator sounds (version 5)
+  'playTone',
 ];
 
 /** The import map: bare specifier → shim URL. */

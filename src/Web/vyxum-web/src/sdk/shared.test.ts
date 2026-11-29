@@ -40,6 +40,12 @@ describe('shared modules for module screens', () => {
     }
   });
 
+  it('offers the operator tones from SDK version 5 on', () => {
+    expect(sdk.sdkVersion).toBeGreaterThanOrEqual(5);
+    expect(typeof sdk.playTone).toBe('function');
+    expect(() => sdk.playTone('ok')).not.toThrow();
+  });
+
   it('puts every shared module on the global', () => {
     installShared();
     const shared = (globalThis as Record<string, unknown>)[SHARED_GLOBAL] as Record<string, unknown>;

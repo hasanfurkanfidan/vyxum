@@ -8,6 +8,10 @@ import { callsTo, installFakeApi, jsonResponse, type FakeHandler } from '../test
 import type { UiModule } from '../lib/api';
 import type { WeighingPanelProps } from '../sdk/slots';
 import type { ModuleImporter } from '../shell/moduleLoader';
+import { playTone } from '../lib/sound';
+
+// The tones are checked as calls; no audio is made.
+vi.mock('../lib/sound', async (importOriginal) => ({ ...(await importOriginal<typeof import('../lib/sound')>()), playTone: vi.fn() }));
 
 /** Minimal EventSource double: the test pushes events with `emit`. */
 class FakeEventSource {
@@ -415,6 +419,38 @@ describe('weighing screen', () => {
     await screen.findByText('000143 kaydedildi');
     const bodies = postBodies(fetchMock, '/api/weighing/records');
     expect(bodies[0]?.requestId).not.toBe(bodies[1]?.requestId);
+  });
+
+  it('plays the ok tone for a saved record and the stop tone for a rejected one, with the visual message', async () => {
+    let reject = false;
+    setup({
+      routes: {
+        'POST /api/weighing/records': () => (reject ? jsonResponse({ code: 'weighing.NotStable' }, 422) : jsonResponse(record(), 201)),
+      },
+    });
+    const user = userEvent.setup();
+    renderWeighing();
+    await liveNet();
+    vi.mocked(playTone).mockClear();
+
+    await user.click(screen.getByRole('button', { name: 'Tartımı kaydet' }));
+    await screen.findByText('000142 kaydedildi');
+    expect(playTone).toHaveBeenCalledWith('ok');
+    expect(playTone).not.toHaveBeenCalledWith('stop');
+
+    vi.mocked(playTone).mockClear();
+    reject = true;
+    await user.click(screen.getByRole('button', { name: 'Tartımı kaydet' }));
+    expect(await screen.findByText('Ağırlık sabit değil. Terazi durulunca yeniden deneyin.')).toBeInTheDocument();
+    expect(playTone).toHaveBeenCalledWith('stop');
+    expect(playTone).not.toHaveBeenCalledWith('ok');
+  });
+
+  it('loads the sound setting of the station it weighs on', async () => {
+    const fetchMock = setup();
+    renderWeighing();
+    await liveNet();
+    await waitFor(() => expect(callsTo(fetchMock, 'GET /api/sound')).toBeGreaterThan(0));
   });
 
   it('shows a rejected save translated from its code and does not retry', async () => {
