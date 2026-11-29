@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Güncelleme</value></data>
+  <data name="Lead" xml:space="preserve"><value>Vyxum'un yeni sürümünü, Vyxum'dan aldığınız güncelleme dosyasıyla (.vxupdate) kurabilirsiniz. İnternetten hiçbir şey indirilmez. İsterseniz kurulum dosyasını kendiniz de çalıştırabilirsiniz.</value></data>
+  <data name="Current" xml:space="preserve"><value>Kurulu sürüm: {0}</value></data>
+  <data name="Choose" xml:space="preserve"><value>Güncelleme dosyası seç</value></data>
+  <data name="Uploading" xml:space="preserve"><value>Güncelleme dosyası denetleniyor…</value></data>
+  <data name="Verified" xml:space="preserve"><value>Güncelleme dosyası gerçek.</value></data>
+  <data name="VerifiedVersion" xml:space="preserve"><value>Sürüm: {0}</value></data>
+  <data name="VerifiedDate" xml:space="preserve"><value>Hazırlanma: {0}</value></data>
+  <data name="VerifiedSize" xml:space="preserve"><value>Boyut: {0}</value></data>
+  <data name="VerifiedMinimum" xml:space="preserve"><value>{0} ve daha yeni sürümlerden güncelleyebilir.</value></data>
+  <data name="Install" xml:space="preserve"><value>Güncellemeyi kur</value></data>
+  <data name="Discard" xml:space="preserve"><value>Dosyayı kaldır</value></data>
+  <data name="ConfirmTitle" xml:space="preserve"><value>Güncelleme kurulsun mu?</value></data>
+  <data name="ConfirmBody" xml:space="preserve"><value>{0} sürümü kurulurken Vyxum birkaç dakika kapanır. Önce yedek alınır. Vyxum'u kullanan herkesin bağlantısı kesilir ve sonra yeniden giriş yapması gerekir.</value></data>
+  <data name="ConfirmYes" xml:space="preserve"><value>Şimdi kur</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Vazgeç</value></data>
+  <data name="Installing" xml:space="preserve"><value>Güncelleme başladı. Vyxum birkaç dakika kapanacak, sonra yeniden açılacak.</value></data>
+  <data name="Done" xml:space="preserve"><value>{0} sürümünden {1} sürümüne güncellendi ({2}).</value></data>
+  <data name="NotFinished" xml:space="preserve"><value>Son güncelleme ({0}) tamamlanmadı. Destek paketindeki güncelleme kaydına bakın veya kurulum dosyasıyla kurun.</value></data>
+  <data name="Pending" xml:space="preserve"><value>{0} sürümüne güncelleme {1} tarihinde başlatıldı.</value></data>
+  <data name="Unsupported" xml:space="preserve"><value>Bu bilgisayarda buradan kurulum yapılamıyor. Kurulum dosyasını çalıştırın.</value></data>
+  <data name="LocalOnly" xml:space="preserve"><value>Güncelleme yalnızca Vyxum'un kurulu olduğu bilgisayarda kurulabilir.</value></data>
+  <data name="NotAllowed" xml:space="preserve"><value>Güncelleme kurma yetkiniz yok.</value></data>
+  <data name="TooLarge" xml:space="preserve"><value>Güncelleme dosyası çok büyük.</value></data>
+  <data name="NotAPackage" xml:space="preserve"><value>Bu bir Vyxum güncelleme dosyası değil.</value></data>
+  <data name="NotTrusted" xml:space="preserve"><value>Bu güncelleme dosyası Vyxum tarafından imzalanmamış, reddedildi.</value></data>
+  <data name="WrongProduct" xml:space="preserve"><value>Bu güncelleme dosyası Vyxum için değil.</value></data>
+  <data name="Damaged" xml:space="preserve"><value>Güncelleme dosyası bozuk ya da değiştirilmiş, reddedildi.</value></data>
+  <data name="SameVersion" xml:space="preserve"><value>Bu sürüm zaten kurulu.</value></data>
+  <data name="Older" xml:space="preserve"><value>Bu güncelleme kurulu sürümden eski. Geri dönmeye izin verilmez.</value></data>
+  <data name="BelowMinimum" xml:space="preserve"><value>Kurulu sürüm bu güncelleme için çok eski. Önce önceki güncellemeyi kurun.</value></data>
+  <data name="UnknownCurrentVersion" xml:space="preserve"><value>Kurulu sürüm belirlenemedi.</value></data>
+  <data name="NothingStaged" xml:space="preserve"><value>Güncelleme dosyası yüklenmedi.</value></data>
+  <data name="BackupFailed" xml:space="preserve"><value>Güncelleme öncesi yedek alınamadı, bu yüzden güncelleme başlatılmadı.</value></data>
+  <data name="LaunchFailed" xml:space="preserve"><value>Güncelleme başlatılamadı. Kurulum dosyasını çalıştırın.</value></data>
+  <data name="ConfirmationRequired" xml:space="preserve"><value>Güncelleme onaylanmalı.</value></data>
+  <data name="UploadFailed" xml:space="preserve"><value>Güncelleme dosyası gönderilemedi.</value></data>
+</root>

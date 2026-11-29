@@ -117,6 +117,13 @@ public static class PlatformServiceCollectionExtensions
             services.AddSingleton<Microsoft.Extensions.Logging.ILoggerProvider>(_ => new RollingFileLoggerProvider(logOptions));
         }
 
+        // In-app update: a signed .vxupdate package, verified with the update keys (never the license keys).
+        services.Configure<UpdateOptions>(configuration.GetSection(UpdateOptions.SectionName));
+        services.TryAddSingleton<Vyxum.Licensing.IUpdateKeyRing>(Vyxum.Licensing.UpdateKeyRing.Trusted);
+        services.TryAddSingleton<IUpdateLauncher, UnsupportedUpdateLauncher>();
+        services.AddSingleton<UpdateService>();
+        services.AddUiStrings(UpdateStrings.KeyPrefix, UpdateStrings.ResourceManager);
+
         services.AddSingleton<SupportInfoCollector>();
         services.AddSingleton<SupportBundleBuilder>();
         services.AddUiStrings(SupportStrings.KeyPrefix, SupportStrings.ResourceManager);

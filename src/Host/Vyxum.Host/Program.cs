@@ -9,6 +9,16 @@ using Vyxum.Platform.Abstractions;
 var runningAsService = WindowsServiceHelpers.IsWindowsService();
 
 // The installer runs "Vyxum.Host.exe --ensure-agent-key" once to give the installation its own agent key.
+// The scheduled task "Vyxum Update" (SYSTEM) runs "Vyxum.Host.exe --apply-update" to start the setup of a verified update.
+if (args.Contains(UpdateApplier.Argument, StringComparer.OrdinalIgnoreCase))
+{
+    var applyConfiguration = new ConfigurationManager();
+    applyConfiguration.AddEnvironmentVariables();
+    VyxumSettingsFile.AddTo(applyConfiguration);
+    Environment.ExitCode = await UpdateApplier.RunAsync(applyConfiguration, Console.Out);
+    return;
+}
+
 var ensureAgentKey = args.Contains(AgentKeyProvisioning.Argument, StringComparer.OrdinalIgnoreCase);
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
@@ -35,6 +45,7 @@ builder.Services.Configure<HostRestartOptions>(o => o.ExitForServiceRecovery = r
 builder.Services.Configure<HostOptions>(o => o.ShutdownTimeout = TimeSpan.FromSeconds(5));
 
 var catalog = builder.Services.AddVyxumPlatform(builder.Configuration, HostModules.Load(builder.Configuration));
+builder.Services.AddSingleton<IUpdateLauncher>(_ => new WindowsUpdateLauncher(DatabaseSettings.GetDataDirectory(builder.Configuration), TimeProvider.System));
 builder.Services.AddVyxumAgentHub(builder.Configuration);
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.AddUiStrings(Strings.UiPrefix, Strings.ResourceManager);
@@ -74,6 +85,7 @@ app.MapVyxumSetup();
 app.MapVyxumLicense();
 app.MapVyxumBackups();
 app.MapVyxumSupport();
+app.MapVyxumUpdate();
 app.MapVyxumModules();
 app.MapVyxumGlossary();
 app.MapVyxumGuide();

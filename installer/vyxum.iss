@@ -252,6 +252,23 @@ begin
     Log('Resetting the rights of the data files failed.');
 end;
 
+{ In-app update (Settings > About): the web service has no administrator rights, so it cannot start a setup itself. It
+  writes a request and raises the Application event "Vyxum Update" (ID 100); this task (SYSTEM, highest rights) fires on that
+  event and runs "Vyxum.Host.exe --apply-update", which verifies the update package again with the compiled-in update key and
+  starts the setup. The event source is created here (with ID 101, which does not fire the task), while the setup has administrator rights. }
+procedure RegisterUpdateTask;
+var
+  ResultCode: Integer;
+  Exe: String;
+begin
+  Exe := ExpandConstant('{app}\Web\Vyxum.Host.exe');
+  Exec(ExpandConstant('{sys}\eventcreate.exe'), '/ID 101 /L APPLICATION /T INFORMATION /SO "Vyxum Update" /D "Vyxum update helper registered."', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  if not Exec(ExpandConstant('{sys}\schtasks.exe'),
+    '/Create /F /TN "Vyxum Update" /SC ONEVENT /EC Application /MO "*[System[Provider[@Name=''Vyxum Update''] and EventID=100]]" /RU SYSTEM /RL HIGHEST /TR "\"' + Exe + '\" --apply-update"',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
+    Log('Registering the update task failed with code ' + IntToStr(ResultCode) + '.');
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
@@ -260,6 +277,7 @@ begin
     ConfigureService(WebServiceName, ExpandConstant('{app}\Web\Vyxum.Host.exe'), ExpandConstant('{cm:ServiceWebDescription}'));
     ConfigureService(AgentServiceName, ExpandConstant('{app}\Agent\Vyxum.Agent.exe'), ExpandConstant('{cm:ServiceAgentDescription}'));
     SecureDataDirectory;
+    RegisterUpdateTask;
     RunSc('start "' + WebServiceName + '"');
     RunSc('start "' + AgentServiceName + '"');
   end;
@@ -268,6 +286,7 @@ end;
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   DataDir: String;
+  ResultCode: Integer;
 begin
   if CurUninstallStep = usUninstall then
   begin
@@ -276,6 +295,7 @@ begin
     StopServiceAndWait(WebServiceName);
     RunSc('delete "' + AgentServiceName + '"');
     RunSc('delete "' + WebServiceName + '"');
+    Exec(ExpandConstant('{sys}\schtasks.exe'), '/Delete /F /TN "Vyxum Update"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   end
   else if CurUninstallStep = usPostUninstall then
   begin

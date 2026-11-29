@@ -22,6 +22,7 @@
   <data name="Reason.manual" xml:space="preserve"><value>Elle alındı</value></data>
   <data name="Reason.migration" xml:space="preserve"><value>Güncelleme öncesi</value></data>
   <data name="Reason.beforerestore" xml:space="preserve"><value>Geri yükleme öncesi</value></data>
+  <data name="Reason.beforeupdate" xml:space="preserve"><value>Güncelleme öncesi</value></data>
   <data name="Reason.beforesetup" xml:space="preserve"><value>Güncelleme kurulumu öncesi</value></data>
   <data name="Reason.other" xml:space="preserve"><value>Diğer</value></data>
   <data name="Restore" xml:space="preserve"><value>Geri yükle</value></data>

@@ -22,6 +22,7 @@
   <data name="Reason.manual" xml:space="preserve"><value>Back up now</value></data>
   <data name="Reason.migration" xml:space="preserve"><value>Before an update</value></data>
   <data name="Reason.beforerestore" xml:space="preserve"><value>Before a restore</value></data>
+  <data name="Reason.beforeupdate" xml:space="preserve"><value>Before an update</value></data>
   <data name="Reason.beforesetup" xml:space="preserve"><value>Before installing an update</value></data>
   <data name="Reason.other" xml:space="preserve"><value>Other</value></data>
   <data name="Restore" xml:space="preserve"><value>Restore</value></data>

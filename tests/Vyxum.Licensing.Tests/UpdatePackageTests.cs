@@ -125,6 +125,13 @@ public sealed class UpdatePackageTests : IDisposable
     }
 
     [Fact]
+    public void The_compiled_in_update_keys_and_license_keys_do_not_overlap()
+    {
+        TrustedUpdateKeys.PublicKeys.Values.Intersect(TrustedKeys.PublicKeys.Values).ShouldBeEmpty();
+        TrustedUpdateKeys.PublicKeys.Keys.Intersect(TrustedKeys.PublicKeys.Keys).ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task Missing_or_extra_files_are_refused()
     {
         var stream = new MemoryStream();

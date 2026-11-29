@@ -38,7 +38,7 @@ export function restoreBackup(id: string): Promise<BackupItem> {
   return apiPost<BackupItem>(`/api/backups/${encodeURIComponent(id)}/restore`, { confirm: true });
 }
 
-const knownReasons = ['nightly', 'manual', 'migration', 'beforerestore', 'beforesetup'] as const;
+const knownReasons = ['nightly', 'manual', 'migration', 'beforerestore', 'beforesetup', 'beforeupdate'] as const;
 
 /** Resource key of the words for a backup's reason. */
 export function reasonKey(reason: string): string {
