@@ -63,7 +63,7 @@ public static partial class SupportEndpointExtensions
 
     private static IResult? Guard(HttpContext context, IAuthorization authorization)
     {
-        if (!AgentConnectionGate.IsLocal(context.Connection.RemoteIpAddress))
+        if (!AgentConnectionGate.IsLocal(context.Connection))
         {
             return Problem(StatusCodes.Status403Forbidden, "The support bundle can only be made on this computer.", SupportStrings.Code("LocalOnly"));
         }

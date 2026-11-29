@@ -50,6 +50,18 @@ Only if your company has a SQL Server, open **Advanced: SQL Server**, enter the 
 
 At the end you see **Setup complete**. Click **Go to weighing** to start weighing. The wizard does not open again. Later changes are made on the Settings screen.
 
+## Opening Vyxum from a phone or another computer
+
+By default only the computer where Vyxum is installed can open it (`http://localhost:5000`). To open it from a phone or another PC on the same network, tick **Allow phones and other computers on the local network to open Vyxum** in the setup. It is not ticked by default. An update keeps your earlier choice, and you can run the setup again to change it.
+
+With the box ticked, Vyxum listens on all network addresses and a Windows Firewall rule named "Vyxum" lets only the local network reach port 5000, on domain and private networks (not public ones). Then on the phone or PC open `http://<name or IP address of the Vyxum computer>:5000` in the browser. Find the address with `ipconfig` on that computer.
+
+- **Security:** the free version has no sign-in. Anyone on the network who opens the address can use the weighing screens. Tick the box only on a network you trust (not guest or public Wi-Fi).
+- Administration stays on the computer where Vyxum is installed: the setup wizard, backups and restore, the support bundle and updates cannot be used from a phone or another PC.
+- Scales and the agent keep using this computer's own address.
+- To turn it off, run the setup again with the box cleared. This removes the firewall rule and goes back to this computer only. Uninstalling also removes the rule.
+- If you changed the port in `vyxum.json`, also change the firewall rule (the setup creates it for port 5000).
+
 ## 4. Daily use
 
 - Double-click the **Vyxum** icon on the desktop. The Vyxum window opens. It has no address bar.

@@ -44,7 +44,7 @@ public static partial class BackupEndpointExtensions
     private static IResult GetAsync(
         HttpContext context, DatabaseBackups backups, DatabaseSettings database, IOptionsMonitor<BackupOptions> options, IAuthorization authorization)
     {
-        var local = AgentConnectionGate.IsLocal(context.Connection.RemoteIpAddress);
+        var local = AgentConnectionGate.IsLocal(context.Connection);
         var current = options.CurrentValue;
         var last = backups.LastNightly();
         var response = new BackupList(
@@ -113,7 +113,7 @@ public static partial class BackupEndpointExtensions
     /// <summary>Rejects callers other than this computer (403) and people without the permission (403).</summary>
     private static IResult? Guard(HttpContext context, IAuthorization authorization)
     {
-        if (!AgentConnectionGate.IsLocal(context.Connection.RemoteIpAddress))
+        if (!AgentConnectionGate.IsLocal(context.Connection))
         {
             return Problem(StatusCodes.Status403Forbidden, "Backups can only be taken and restored on this computer.", BackupStrings.Code("LocalOnly"));
         }

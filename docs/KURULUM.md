@@ -50,6 +50,18 @@ Yalnızca kurumunuzda SQL Server varsa **Gelişmiş: SQL Server** bölümünü a
 
 Sonunda **Kurulum tamamlandı** yazısı görünür. Tartıma başlamak için **Tartıma geç** düğmesine tıklayın. Sihirbaz bir daha açılmaz. Sonraki değişiklikler Ayarlar ekranından yapılır.
 
+## Vyxum'u telefondan veya başka bir bilgisayardan açmak
+
+Varsayılan olarak Vyxum'u yalnızca kurulu olduğu bilgisayar açabilir (`http://localhost:5000`). Aynı ağdaki bir telefondan veya başka bir bilgisayardan açmak için kurulumda **Telefonların ve yerel ağdaki diğer bilgisayarların Vyxum'u açmasına izin ver** kutusunu işaretleyin. Kutu varsayılan olarak işaretli değildir. Güncelleme önceki seçiminizi korur; değiştirmek için kurulumu yeniden çalıştırabilirsiniz.
+
+Kutu işaretliyken Vyxum tüm ağ adreslerinde dinler ve "Vyxum" adlı bir Windows Güvenlik Duvarı kuralı, 5000 numaralı bağlantı noktasına yalnızca yerel ağdan (etki alanı ve özel ağlarda, genel ağlarda değil) erişime izin verir. Sonra telefonda veya bilgisayarda tarayıcıdan `http://<Vyxum bilgisayarının adı veya IP adresi>:5000` adresini açın. Adresi o bilgisayarda `ipconfig` ile bulabilirsiniz.
+
+- **Güvenlik:** ücretsiz sürümde oturum açma yoktur. Ağda adresi açan herkes tartım ekranlarını kullanabilir. Kutuyu yalnızca güvendiğiniz bir ağda (misafir veya genel Wi-Fi değil) işaretleyin.
+- Yönetim, Vyxum'un kurulu olduğu bilgisayarda kalır: kurulum sihirbazı, yedekleme ve geri yükleme, destek paketi ve güncelleme telefondan veya başka bir bilgisayardan kullanılamaz.
+- Teraziler ve agent, bu bilgisayarın kendi adresini kullanmaya devam eder.
+- Kapatmak için kurulumu kutu işaretsiz yeniden çalıştırın. Güvenlik duvarı kuralı kaldırılır ve yalnızca bu bilgisayara dönülür. Kaldırma da kuralı siler.
+- `vyxum.json` içinde bağlantı noktasını değiştirdiyseniz güvenlik duvarı kuralını da değiştirin (kurulum kuralı 5000 için oluşturur).
+
 ## 4. Günlük kullanım
 
 - Masaüstündeki **Vyxum** simgesine çift tıklayın. Vyxum penceresi açılır. Pencerede adres çubuğu yoktur.

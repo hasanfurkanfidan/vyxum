@@ -44,7 +44,7 @@ public sealed partial class AgentConnectionGate(IOptionsMonitor<AgentOptions> op
         var key = options.CurrentValue.Key;
         if (string.IsNullOrWhiteSpace(key))
         {
-            return IsLocal(context.Connection.RemoteIpAddress)
+            return IsLocal(context.Connection)
                 ? AgentConnectionDecision.Allowed
                 : AgentConnectionDecision.RemoteNotAllowed;
         }
@@ -77,6 +77,24 @@ public sealed partial class AgentConnectionGate(IOptionsMonitor<AgentOptions> op
                 return false;
         }
     }
+
+    /// <summary>
+    /// True when the caller is on this computer: a loopback address, or an address equal to the address the connection
+    /// arrived on (a browser on the server opening the server's own network address). With the server listening on
+    /// all interfaces a request from another machine has neither, so it is not local.
+    /// </summary>
+    internal static bool IsLocal(ConnectionInfo connection)
+    {
+        ArgumentNullException.ThrowIfNull(connection);
+        if (IsLocal(connection.RemoteIpAddress))
+        {
+            return true;
+        }
+
+        return connection.LocalIpAddress is { } local && Normalize(connection.RemoteIpAddress!).Equals(Normalize(local));
+    }
+
+    private static IPAddress Normalize(IPAddress address) => address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
 
     /// <summary>
     /// True for loopback addresses. A missing address means an in-process or local socket

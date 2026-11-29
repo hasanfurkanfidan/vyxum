@@ -67,12 +67,18 @@ tr.ServicesStopFailed=Vyxum servisleri durdurulamadı. Lütfen bilgisayarı yeni
 en.ServicesStopFailed=The Vyxum services could not be stopped. Please restart the computer and run the setup again.
 tr.DeleteDataQuestion=Vyxum kaldırıldı.%n%nVeritabanı, ayarlar ve yedekler de silinsin mi?%n(%1)%n%nBu işlem geri alınamaz. "Hayır" derseniz verileriniz korunur ve Vyxum'u sonradan yeniden kurabilirsiniz.
 en.DeleteDataQuestion=Vyxum has been removed.%n%nDo you also want to delete the database, settings and backups?%n(%1)%n%nThis cannot be undone. If you choose "No", your data is kept and you can reinstall Vyxum later.
+tr.AllowLan=Telefonların ve yerel ağdaki diğer bilgisayarların Vyxum'u açmasına izin ver
+en.AllowLan=Allow phones and other computers on the local network to open Vyxum
 tr.ServiceWebDescription=Vyxum web uygulaması (tartım, kayıt ve ürün yönetimi).
 en.ServiceWebDescription=Vyxum web application (weighing, records and product management).
 tr.ServiceAgentDescription=Vyxum cihaz bağlantısı (terazi ve yazıcı iletişimi).
 en.ServiceAgentDescription=Vyxum device connection (scale and printer communication).
 tr.ServiceFailed=Vyxum servisi oluşturulamadı veya başlatılamadı: %1%n%nKurulum tamamlandı; servisi Windows Hizmetler ekranından başlatabilirsiniz.
 en.ServiceFailed=The Vyxum service could not be created or started: %1%n%nSetup has finished; you can start the service from the Windows Services screen.
+
+[Tasks]
+; Off by default: the free version has no sign-in, so the network is opened only when the customer chooses it.
+Name: "lan"; Description: "{cm:AllowLan}"; Flags: unchecked
 
 [Dirs]
 ; Rights are set in SecureDataDirectory (only SYSTEM, administrators and the Vyxum services).
@@ -269,11 +275,42 @@ begin
     Log('Registering the update task failed with code ' + IntToStr(ResultCode) + '.');
 end;
 
+{ Local network access (task "lan"): the web server listens on all interfaces and Windows Firewall lets the local
+  subnet reach its port on domain and private networks. Unchecked: localhost only and the rule is removed. The port is
+  the one in vyxum.json (5000 by default); the firewall rule uses 5000. }
+procedure ApplyNetworkAccess;
+var
+  ResultCode: Integer;
+  Switch: String;
+begin
+  if WizardIsTaskSelected('lan') then Switch := 'on' else Switch := 'off';
+  if not Exec(ExpandConstant('{app}\Web\Vyxum.Host.exe'), '--set-network-access ' + Switch, ExpandConstant('{app}\Web'), SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
+    Log('Setting the network access failed with code ' + IntToStr(ResultCode) + '.');
+  Exec(ExpandConstant('{sys}\netsh.exe'), 'advfirewall firewall delete rule name="Vyxum"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  if Switch = 'on' then
+    if not Exec(ExpandConstant('{sys}\netsh.exe'),
+      'advfirewall firewall add rule name="Vyxum" dir=in action=allow protocol=TCP localport=5000 remoteip=localsubnet profile=domain,private',
+      '', SW_HIDE, ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
+      Log('Adding the firewall rule failed with code ' + IntToStr(ResultCode) + '.');
+end;
+
+{ An update keeps the earlier choice. Setups of versions without this option have no remembered task, so the
+  current vyxum.json decides: an address that listens on all interfaces keeps the box checked. }
+procedure InitializeWizard;
+var
+  Json: AnsiString;
+begin
+  if LoadStringFromFile(ExpandConstant('{commonappdata}\Vyxum\vyxum.json'), Json) then
+    if (Pos('//0.0.0.0', Json) > 0) or (Pos('//*', Json) > 0) or (Pos('//+', Json) > 0) then
+      WizardSelectTasks('lan');
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
   begin
     EnsureAgentKey;
+    ApplyNetworkAccess;
     ConfigureService(WebServiceName, ExpandConstant('{app}\Web\Vyxum.Host.exe'), ExpandConstant('{cm:ServiceWebDescription}'));
     ConfigureService(AgentServiceName, ExpandConstant('{app}\Agent\Vyxum.Agent.exe'), ExpandConstant('{cm:ServiceAgentDescription}'));
     SecureDataDirectory;
@@ -294,6 +331,7 @@ begin
     StopServiceAndWait(AgentServiceName);
     StopServiceAndWait(WebServiceName);
     RunSc('delete "' + AgentServiceName + '"');
+    Exec(ExpandConstant('{sys}\netsh.exe'), 'advfirewall firewall delete rule name="Vyxum"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
     RunSc('delete "' + WebServiceName + '"');
     Exec(ExpandConstant('{sys}\schtasks.exe'), '/Delete /F /TN "Vyxum Update"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   end

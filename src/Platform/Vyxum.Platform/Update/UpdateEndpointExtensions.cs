@@ -115,7 +115,7 @@ public static partial class UpdateEndpointExtensions
 
     private static IResult? Guard(HttpContext context, IAuthorization authorization)
     {
-        if (!AgentConnectionGate.IsLocal(context.Connection.RemoteIpAddress))
+        if (!AgentConnectionGate.IsLocal(context.Connection))
         {
             return Problem(StatusCodes.Status403Forbidden, "Updates can only be installed on this computer.", UpdateStrings.Code("LocalOnly"));
         }

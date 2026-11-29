@@ -20,9 +20,12 @@ if (args.Contains(UpdateApplier.Argument, StringComparer.OrdinalIgnoreCase))
 }
 
 var ensureAgentKey = args.Contains(AgentKeyProvisioning.Argument, StringComparer.OrdinalIgnoreCase);
+// "--set-network-access on|off" (installer): listen on all interfaces or on this computer only, then exit.
+var networkIndex = Array.FindIndex(args, a => a.Equals(NetworkAccessProvisioning.Argument, StringComparison.OrdinalIgnoreCase));
+var networkAccess = networkIndex >= 0 && networkIndex + 1 < args.Length ? args[networkIndex + 1] : null;
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
-    Args = [.. args.Where(a => !a.Equals(AgentKeyProvisioning.Argument, StringComparison.OrdinalIgnoreCase))],
+    Args = [.. args.Where((a, i) => !a.Equals(AgentKeyProvisioning.Argument, StringComparison.OrdinalIgnoreCase) && (networkIndex < 0 || (i != networkIndex && i != networkIndex + 1)))],
 
     // A service starts in the system folder; wwwroot and appsettings.json live next to the executable.
     ContentRootPath = runningAsService ? AppContext.BaseDirectory : null,
@@ -31,6 +34,14 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 // The shared settings file <DataDirectory>yxum.json (decision V-37) overrides appsettings.json;
 // environment variables and the command line still override it.
 var settingsFile = VyxumSettingsFile.AddTo(builder.Configuration);
+if (networkIndex >= 0)
+{
+    Environment.ExitCode = networkAccess is "on" or "off"
+        ? (NetworkAccessProvisioning.Apply(settingsFile, builder.Configuration, networkAccess == "on").Length > 0 ? 0 : 1)
+        : 2;
+    return;
+}
+
 if (ensureAgentKey)
 {
     AgentKeyProvisioning.EnsureKey(settingsFile, builder.Configuration);

@@ -57,7 +57,7 @@ public static partial class SetupEndpointExtensions
         HttpContext context, IPlatformSettings settings, DatabaseSettings database, IDatabaseBackups backups, SetupState state)
     {
         var ct = context.RequestAborted;
-        var local = AgentConnectionGate.IsLocal(context.Connection.RemoteIpAddress);
+        var local = AgentConnectionGate.IsLocal(context.Connection);
         var backup = backups.GetLatest();
         var status = new SetupStatus(
             Completed: await settings.GetAsync(PlatformSettingKeys.SetupCompletedAt, ct) is not null,
@@ -207,7 +207,7 @@ public static partial class SetupEndpointExtensions
     /// <summary>Rejects remote callers (403) and, unless allowed, calls after completion (409).</summary>
     private static async Task<IResult?> GuardAsync(HttpContext context, IPlatformSettings settings, bool allowWhenCompleted)
     {
-        if (!AgentConnectionGate.IsLocal(context.Connection.RemoteIpAddress))
+        if (!AgentConnectionGate.IsLocal(context.Connection))
         {
             return Problem(StatusCodes.Status403Forbidden, "Setup is only allowed from this computer.", "LocalOnly");
         }
