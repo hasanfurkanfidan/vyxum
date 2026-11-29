@@ -69,6 +69,10 @@ namespace Vyxum.Modules.Products.Migrations.Sqlite
                     b.Property<int?>("ShelfLifeDays")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Sku")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
                     b.Property<decimal?>("TargetWeight")
                         .HasPrecision(18, 4)
                         .HasColumnType("TEXT");
@@ -94,6 +98,8 @@ namespace Vyxum.Modules.Products.Migrations.Sqlite
 
                     b.HasIndex("Code")
                         .IsUnique();
+
+                    b.HasIndex("Sku");
 
                     b.ToTable("prd_Products", (string)null);
                 });

@@ -24,8 +24,9 @@ public class ProductReceivedTests
         bool active = true,
         string ifExists = "Leave",
         string? barcode = "8690000020011",
-        bool lot = true) =>
-        new(Guid.NewGuid(), "Merkez ERP", code, code, name, unit, barcode, lot, active, ifExists);
+        bool lot = true,
+        string? sku = null) =>
+        new(Guid.NewGuid(), "Merkez ERP", code, code, name, unit, barcode, lot, active, ifExists, sku);
 
     private static Task<List<Product>> ProductsAsync(ProductsTestApp app) =>
         app.WithDbAsync(db => db.Products.AsNoTracking().OrderBy(p => p.Code).ToListAsync(Ct));
@@ -158,6 +159,36 @@ public class ProductReceivedTests
 
         await app.SendEventAsync(Card(barcode: "  ", lot: false, ifExists: "Update"));
         (await ProductsAsync(app)).ShouldHaveSingleItem().Barcode.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(DatabaseProvider.Sqlite)]
+    [InlineData(DatabaseProvider.SqlServer)]
+    public async Task The_sku_is_stored_published_and_only_replaced_by_a_new_one(DatabaseProvider provider)
+    {
+        await using var app = await ProductsTestApp.StartAsync(provider);
+
+        await app.SendEventAsync(Card(sku: " ERP-77 "));
+        (await ProductsAsync(app)).ShouldHaveSingleItem().Sku.ShouldBe("ERP-77");
+        (await SavedAsync(app)).Single().Sku.ShouldBe("ERP-77");
+
+        // Leave keeps it; an older sender (no stock code) or a blank one does not erase it; Update with a new one replaces it.
+        await app.SendEventAsync(Card(sku: "OTHER", ifExists: "Leave"));
+        (await ProductsAsync(app)).Single().Sku.ShouldBe("ERP-77");
+        await app.SendEventAsync(Card(sku: null, ifExists: "Update"));
+        await app.SendEventAsync(Card(sku: "  ", ifExists: "Update"));
+        (await ProductsAsync(app)).Single().Sku.ShouldBe("ERP-77");
+        await app.SendEventAsync(Card(sku: "ERP-78", ifExists: "Update"));
+        (await ProductsAsync(app)).Single().Sku.ShouldBe("ERP-78");
+        (await SavedAsync(app)).Last().Sku.ShouldBe("ERP-78");
+
+        // A stock code over the limit is cut and the card is still taken; an event without the field still reads.
+        await app.SendEventAsync(Card(code: "L-1", sku: new string('7', 100)));
+        (await ProductsAsync(app)).Single(p => p.Code == "L-1").Sku.ShouldBe(new string('7', ProductLimits.SkuMaxLength));
+        var old = (ProductReceived)IntegrationEventSerializer.Deserialize(
+            """{"connectionId":"0e7d3f7a-5d0e-4a39-9f0e-000000000417","connectionName":null,"erpItemCode":"A","code":"A","name":"N","unit":null,"barcode":null,"lotTracking":false,"active":true,"ifExists":"Leave"}""",
+            typeof(ProductReceived));
+        old.Sku.ShouldBeNull();
     }
 
     [Theory]

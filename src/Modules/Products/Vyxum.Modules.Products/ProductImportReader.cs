@@ -23,6 +23,7 @@ namespace Vyxum.Modules.Products;
 /// <param name="BarcodePrefix">Barcode prefix.</param>
 /// <param name="LotTracking">Lot tracking; null when the cell is empty.</param>
 /// <param name="Ingredients">Ingredients.</param>
+/// <param name="Sku">Stock code (SKU).</param>
 /// <param name="ParseErrors">Cells whose text is not a known value: field name to resx keys.</param>
 public sealed record ProductImportRow(
     int RowNumber,
@@ -40,6 +41,7 @@ public sealed record ProductImportRow(
     string? BarcodePrefix,
     bool? LotTracking,
     string? Ingredients,
+    string? Sku,
     IReadOnlyDictionary<string, string[]> ParseErrors);
 
 /// <summary>The rows of an import file and the header texts that matched no column.</summary>
@@ -198,7 +200,7 @@ public static class ProductImportReader
 
         return new ProductImportRow(
             number, Text("code"), Text("name"), saleUnit, Number("unitPrice"), Number("unitCost"), Number("packageTare"), shelfLife,
-            Number("targetWeight"), Number("lowerTolerance"), Number("upperTolerance"), Text("barcode"), Text("barcodePrefix"), lot, Text("ingredients"), errors);
+            Number("targetWeight"), Number("lowerTolerance"), Number("upperTolerance"), Text("barcode"), Text("barcodePrefix"), lot, Text("ingredients"), Text("sku"), errors);
     }
 
     private static SaleUnit? ParseSaleUnit(string text) => ProductImportColumns.Normalize(text) switch

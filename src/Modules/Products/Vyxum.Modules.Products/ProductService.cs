@@ -21,6 +21,7 @@ namespace Vyxum.Modules.Products;
 /// <param name="UnitCost">Cost per kg, e.g. "412.50".</param>
 /// <param name="Barcode">The product barcode.</param>
 /// <param name="LotTracking">Whether the product is managed by lot (batch) numbers.</param>
+/// <param name="Sku">The stock code (SKU).</param>
 public sealed record ProductDto(
     Guid Id,
     string Code,
@@ -38,7 +39,8 @@ public sealed record ProductDto(
     SaleUnit SaleUnit = SaleUnit.Kg,
     string? UnitCost = null,
     string? Barcode = null,
-    bool LotTracking = false);
+    bool LotTracking = false,
+    string? Sku = null);
 
 /// <summary>Body of create and update requests. Decimals are invariant-culture strings.</summary>
 /// <param name="Code">PLU code.</param>
@@ -55,6 +57,7 @@ public sealed record ProductDto(
 /// <param name="UnitCost">Cost per kg; optional.</param>
 /// <param name="Barcode">The product barcode; optional, at most 64 characters.</param>
 /// <param name="LotTracking">Whether the product is managed by lot numbers; null means <c>false</c>.</param>
+/// <param name="Sku">The stock code (SKU); optional, at most 64 characters.</param>
 public sealed record ProductInput(
     string? Code,
     string? Name,
@@ -69,7 +72,8 @@ public sealed record ProductInput(
     SaleUnit? SaleUnit = null,
     string? UnitCost = null,
     string? Barcode = null,
-    bool? LotTracking = null);
+    bool? LotTracking = null,
+    string? Sku = null);
 
 /// <summary>Outcome of a product operation: the product, a not-found marker, or validation errors (field name to resx keys).</summary>
 public sealed class ProductResult
@@ -119,7 +123,7 @@ public enum ReceiveOutcome
 /// <summary>Reads and changes products. Every change publishes <see cref="ProductSaved"/> in the same transaction.</summary>
 public sealed class ProductService(ProductsDbContext db)
 {
-    /// <summary>Lists products ordered by code; <paramref name="search"/> matches code, name or barcode anywhere, ignoring case.</summary>
+    /// <summary>Lists products ordered by code; <paramref name="search"/> matches code, name, barcode or stock code (SKU) anywhere, ignoring case.</summary>
     public async Task<IReadOnlyList<ProductDto>> ListAsync(string? search, bool includeInactive, CancellationToken cancellationToken = default)
     {
         IQueryable<Product> query = db.Products.AsNoTracking();
@@ -131,7 +135,7 @@ public sealed class ProductService(ProductsDbContext db)
         var term = search?.Trim().ToLowerInvariant();
         if (!string.IsNullOrEmpty(term))
         {
-            query = query.Where(p => p.Code.ToLower().Contains(term) || p.Name.ToLower().Contains(term) || (p.Barcode != null && p.Barcode.ToLower().Contains(term)));
+            query = query.Where(p => p.Code.ToLower().Contains(term) || p.Name.ToLower().Contains(term) || (p.Barcode != null && p.Barcode.ToLower().Contains(term)) || (p.Sku != null && p.Sku.ToLower().Contains(term)));
         }
 
         var products = await query.OrderBy(p => p.Code).ToListAsync(cancellationToken);
@@ -188,7 +192,7 @@ public sealed class ProductService(ProductsDbContext db)
 
     /// <summary>
     /// Applies a material card an ERP connector brought in, by product code (compared ignoring case). A missing product is
-    /// made; an existing one is changed only when the card says <c>Update</c>, and then only its name, sale unit, barcode, lot tracking and
+    /// made; an existing one is changed only when the card says <c>Update</c>, and then only its name, sale unit, barcode, stock code, lot tracking and
     /// active state: prices, tolerances, labels and everything a person entered stay. Nothing is ever deleted. Does
     /// not throw for card data it cannot use: such a card is <see cref="ReceiveOutcome.Skipped"/>.
     /// </summary>
@@ -218,13 +222,19 @@ public sealed class ProductService(ProductsDbContext db)
             barcode = barcode[..ProductLimits.BarcodeMaxLength];
         }
 
+        var sku = NullIfBlank(received.Sku);
+        if (sku?.Length > ProductLimits.SkuMaxLength)
+        {
+            sku = sku[..ProductLimits.SkuMaxLength];
+        }
+
         var lower = code.ToLowerInvariant();
         var product = await db.Products.SingleOrDefaultAsync(p => p.Code.ToLower() == lower, cancellationToken);
         var now = DateTime.UtcNow;
         if (product is null)
         {
             // Sold by weight: a piece needs the weight of one piece, which a material card does not give.
-            product = new Product { Id = Guid.NewGuid(), Code = code, Name = name, IsActive = received.Active, SaleUnit = SaleUnit.Kg, Barcode = barcode, LotTracking = received.LotTracking, CreatedAtUtc = now, UpdatedAtUtc = now };
+            product = new Product { Id = Guid.NewGuid(), Code = code, Name = name, IsActive = received.Active, SaleUnit = SaleUnit.Kg, Barcode = barcode, LotTracking = received.LotTracking, Sku = sku, CreatedAtUtc = now, UpdatedAtUtc = now };
             db.Products.Add(product);
             return await SaveReceivedAsync(product, ReceiveOutcome.Created, cancellationToken);
         }
@@ -235,11 +245,17 @@ public sealed class ProductService(ProductsDbContext db)
         }
 
         var changed = product.Name != name || product.IsActive != received.Active
-            || product.Barcode != barcode || product.LotTracking != received.LotTracking;
+            || product.Barcode != barcode || product.LotTracking != received.LotTracking
+            || (sku is not null && product.Sku != sku);
         product.Name = name;
         product.IsActive = received.Active;
         product.Barcode = barcode;
         product.LotTracking = received.LotTracking;
+        if (sku is not null)
+        {
+            product.Sku = sku;
+        }
+
         if (SaleUnitOf(received.Unit, product.TargetWeight) is { } saleUnit && saleUnit != product.SaleUnit)
         {
             product.SaleUnit = saleUnit;
@@ -302,7 +318,7 @@ public sealed class ProductService(ProductsDbContext db)
         product.Id, product.Code, product.Name, product.UnitPrice, product.PackageTare,
         product.ShelfLifeDays, product.BarcodePrefix, product.IsActive,
         product.TargetWeight, product.LowerTolerance, product.UpperTolerance, product.Ingredients,
-        product.SaleUnit.ToString(), product.UnitCost, product.Barcode, product.LotTracking);
+        product.SaleUnit.ToString(), product.UnitCost, product.Barcode, product.LotTracking, product.Sku);
 
     /// <summary>
     /// Publishes <see cref="ProductSaved"/> for every product, a page at a time, through the outbox. Used when another
@@ -378,6 +394,7 @@ public sealed class ProductService(ProductsDbContext db)
         product.UnitCost = values.UnitCost;
         product.Barcode = values.Barcode;
         product.LotTracking = values.LotTracking;
+        product.Sku = values.Sku;
         product.UpdatedAtUtc = nowUtc;
     }
 
@@ -451,6 +468,12 @@ public sealed class ProductService(ProductsDbContext db)
             errors["barcode"] = ["products.BarcodeTooLong"];
         }
 
+        var sku = NullIfBlank(input.Sku);
+        if (sku?.Length > ProductLimits.SkuMaxLength)
+        {
+            errors["sku"] = ["products.SkuTooLong"];
+        }
+
         var ingredients = NullIfBlank(input.Ingredients);
         if (ingredients?.Length > ProductLimits.IngredientsMaxLength)
         {
@@ -459,7 +482,7 @@ public sealed class ProductService(ProductsDbContext db)
 
         return errors.Count > 0
             ? null
-            : new Values(code, name, unitPrice, packageTare, input.ShelfLifeDays, barcodePrefix, ingredients, targetWeight, lowerTolerance, upperTolerance, saleUnit, unitCost, barcode, input.LotTracking ?? false);
+            : new Values(code, name, unitPrice, packageTare, input.ShelfLifeDays, barcodePrefix, ingredients, targetWeight, lowerTolerance, upperTolerance, saleUnit, unitCost, barcode, input.LotTracking ?? false, sku);
     }
 
     private static decimal? ParseDecimal(string? text, string field, Dictionary<string, string[]> errors)
@@ -495,7 +518,7 @@ public sealed class ProductService(ProductsDbContext db)
     private static ProductDto ToDto(Product p) => new(
         p.Id, p.Code, p.Name, Format(p.UnitPrice), Format(p.PackageTare), p.ShelfLifeDays,
         p.BarcodePrefix, p.Ingredients, Format(p.TargetWeight), Format(p.LowerTolerance), Format(p.UpperTolerance), p.IsActive, DateTime.SpecifyKind(p.UpdatedAtUtc, DateTimeKind.Utc),
-        p.SaleUnit, Format(p.UnitCost), p.Barcode, p.LotTracking);
+        p.SaleUnit, Format(p.UnitCost), p.Barcode, p.LotTracking, p.Sku);
 
     internal sealed record Values(
         string Code,
@@ -511,5 +534,6 @@ public sealed class ProductService(ProductsDbContext db)
         SaleUnit SaleUnit,
         decimal? UnitCost,
         string? Barcode,
-        bool LotTracking);
+        bool LotTracking,
+        string? Sku);
 }

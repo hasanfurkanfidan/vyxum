@@ -26,6 +26,7 @@ internal static class ProductImportColumns
         new("lowerTolerance", "ImportColumnLowerTolerance", false, ["LowerTolerance"], ["Alt tolerans", "Lower tolerance"]),
         new("upperTolerance", "ImportColumnUpperTolerance", false, ["UpperTolerance"], ["Ust tolerans", "Upper tolerance"]),
         new("barcode", "ImportColumnBarcode", false, ["Barcode"], ["Barkod", "Barcode", "EAN"]),
+        new("sku", "ImportColumnSku", false, ["Sku"], ["SKU", "Stok kodu (SKU)", "Stock code (SKU)", "Stock code"]),
         new("barcodePrefix", "ImportColumnBarcodePrefix", false, ["BarcodePrefix"], ["Barkod oneki", "Barcode prefix", "Prefix"]),
         new("lotTracking", "ImportColumnLotTracking", false, ["LotTracking"], ["Parti", "Lot", "Lot tracking", "Parti takibi"]),
         new("ingredients", "ImportColumnIngredients", false, ["Ingredients"], ["Icindekiler", "Ingredients", "Contents"]),

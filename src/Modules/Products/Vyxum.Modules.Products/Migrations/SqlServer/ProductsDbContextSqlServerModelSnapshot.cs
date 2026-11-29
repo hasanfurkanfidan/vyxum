@@ -74,6 +74,10 @@ namespace Vyxum.Modules.Products.Migrations.SqlServer
                     b.Property<int?>("ShelfLifeDays")
                         .HasColumnType("int");
 
+                    b.Property<string>("Sku")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<decimal?>("TargetWeight")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
@@ -99,6 +103,8 @@ namespace Vyxum.Modules.Products.Migrations.SqlServer
 
                     b.HasIndex("Code")
                         .IsUnique();
+
+                    b.HasIndex("Sku");
 
                     b.ToTable("prd_Products", (string)null);
                 });

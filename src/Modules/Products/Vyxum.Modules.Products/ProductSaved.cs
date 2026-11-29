@@ -19,6 +19,7 @@ namespace Vyxum.Modules.Products;
 /// <param name="UnitCost">Cost per kg, if set.</param>
 /// <param name="Barcode">The product barcode (not the weight-embedded prefix), if set. Null from older senders means unknown.</param>
 /// <param name="LotTracking">Whether the product is managed by lot (batch) numbers. Null from older senders means <c>false</c>.</param>
+/// <param name="Sku">The stock code (SKU) for the Stock module and ERP, if set; not the PLU. Null from older senders means unknown.</param>
 [IntegrationEvent("products.product-saved", 1)]
 public sealed record ProductSaved(
     Guid ProductId,
@@ -36,4 +37,5 @@ public sealed record ProductSaved(
     string? SaleUnit = null,
     decimal? UnitCost = null,
     string? Barcode = null,
-    bool? LotTracking = null) : IIntegrationEvent;
+    bool? LotTracking = null,
+    string? Sku = null) : IIntegrationEvent;

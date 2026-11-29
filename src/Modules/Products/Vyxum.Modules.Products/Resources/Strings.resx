@@ -40,7 +40,7 @@
   <data name="Saved" xml:space="preserve"><value>Saved</value></data>
   <data name="NewProduct" xml:space="preserve"><value>New product</value></data>
   <data name="Empty" xml:space="preserve"><value>No products yet</value></data>
-  <data name="SearchPlaceholder" xml:space="preserve"><value>PLU, barcode or name</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>PLU, barcode, stock code or name</value></data>
   <data name="ModuleName" xml:space="preserve"><value>Products</value></data>
   <data name="PermissionEdit" xml:space="preserve"><value>Add and change products</value></data>
   <data name="NotAllowed" xml:space="preserve"><value>You do not have permission for this.</value></data>
@@ -114,4 +114,8 @@
   <data name="ImportClose" xml:space="preserve"><value>Close</value></data>
   <data name="ImportChooseFile" xml:space="preserve"><value>Choose file</value></data>
   <data name="ImportNoFileChosen" xml:space="preserve"><value>No file chosen</value></data>
+  <data name="SkuTooLong" xml:space="preserve"><value>Stock code is too long (at most 64 characters).</value></data>
+  <data name="Sku" xml:space="preserve"><value>Stock code (SKU)</value></data>
+  <data name="SkuHint" xml:space="preserve"><value>Used by stock and ERP. The PLU stays the scale code.</value></data>
+  <data name="ImportColumnSku" xml:space="preserve"><value>Stock code (SKU)</value></data>
 </root>

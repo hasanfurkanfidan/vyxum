@@ -202,7 +202,7 @@ public sealed class ProductImportService(ProductsDbContext db, IOptions<ProductI
 
     private static ProductInput NewInput(ProductImportRow row) => new(
         row.Code, row.Name, row.UnitPrice, row.PackageTare, row.ShelfLifeDays, row.BarcodePrefix, row.Ingredients,
-        row.TargetWeight, row.LowerTolerance, row.UpperTolerance, row.SaleUnit, row.UnitCost, row.Barcode, row.LotTracking);
+        row.TargetWeight, row.LowerTolerance, row.UpperTolerance, row.SaleUnit, row.UnitCost, row.Barcode, row.LotTracking, row.Sku);
 
     /// <summary>The existing product's values, overridden by the cells that are not empty. The code stays as saved.</summary>
     private static ProductInput MergedInput(Product p, ProductImportRow row) => new(
@@ -219,13 +219,14 @@ public sealed class ProductImportService(ProductsDbContext db, IOptions<ProductI
         row.SaleUnit ?? p.SaleUnit,
         row.UnitCost ?? ProductService.Format(p.UnitCost),
         row.Barcode ?? p.Barcode,
-        row.LotTracking ?? p.LotTracking);
+        row.LotTracking ?? p.LotTracking,
+        row.Sku ?? p.Sku);
 
     private static bool Matches(Product p, ProductService.Values v) =>
         p.Name == v.Name && p.UnitPrice == v.UnitPrice && p.PackageTare == v.PackageTare && p.ShelfLifeDays == v.ShelfLifeDays
         && p.BarcodePrefix == v.BarcodePrefix && p.Ingredients == v.Ingredients && p.TargetWeight == v.TargetWeight
         && p.LowerTolerance == v.LowerTolerance && p.UpperTolerance == v.UpperTolerance && p.SaleUnit == v.SaleUnit
-        && p.UnitCost == v.UnitCost && p.Barcode == v.Barcode && p.LotTracking == v.LotTracking;
+        && p.UnitCost == v.UnitCost && p.Barcode == v.Barcode && p.LotTracking == v.LotTracking && p.Sku == v.Sku;
 
     private static class StatusCodes
     {

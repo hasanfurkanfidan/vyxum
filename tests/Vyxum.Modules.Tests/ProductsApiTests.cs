@@ -304,6 +304,65 @@ public class ProductsApiTests
     [Theory]
     [InlineData(DatabaseProvider.Sqlite)]
     [InlineData(DatabaseProvider.SqlServer)]
+    public async Task Sku_round_trips_is_trimmed_limited_and_not_unique(DatabaseProvider provider)
+    {
+        await using var app = await ProductsTestApp.StartAsync(provider);
+
+        var (created, json) = await app.SendAsync(HttpMethod.Post, "/api/products", new { code = "S1", name = "Sugar", sku = "  STK-0001 " });
+        created.StatusCode.ShouldBe(HttpStatusCode.Created);
+        json.GetProperty("sku").GetString().ShouldBe("STK-0001");
+        var id = json.GetProperty("id").GetGuid();
+
+        var (_, got) = await app.SendAsync(HttpMethod.Get, $"/api/products/{id}");
+        got.GetProperty("sku").GetString().ShouldBe("STK-0001");
+
+        // Without a stock code the field is null; blank text becomes null; the PLU is not touched.
+        var (plain, plainJson) = await app.SendAsync(HttpMethod.Post, "/api/products", new { code = "S0", name = "Plain" });
+        plain.StatusCode.ShouldBe(HttpStatusCode.Created);
+        plainJson.GetProperty("sku").ValueKind.ShouldBe(JsonValueKind.Null);
+        var (updated, updatedJson) = await app.SendAsync(HttpMethod.Put, $"/api/products/{id}", new { code = "S1", name = "Sugar", sku = "   " });
+        updated.StatusCode.ShouldBe(HttpStatusCode.OK);
+        updatedJson.GetProperty("sku").ValueKind.ShouldBe(JsonValueKind.Null);
+        updatedJson.GetProperty("code").GetString().ShouldBe("S1");
+
+        // Like barcodes, stock codes are not unique: ERPs can hold duplicates.
+        var (twin, _) = await app.SendAsync(HttpMethod.Post, "/api/products", new { code = "S2", name = "Sugar 2", sku = "DUP" });
+        var (twin2, _) = await app.SendAsync(HttpMethod.Post, "/api/products", new { code = "S3", name = "Sugar 3", sku = "dup" });
+        twin.StatusCode.ShouldBe(HttpStatusCode.Created);
+        twin2.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        var (exact, ok) = await app.SendAsync(HttpMethod.Post, "/api/products", new { code = "S4", name = "Edge", sku = new string('9', ProductLimits.SkuMaxLength) });
+        exact.StatusCode.ShouldBe(HttpStatusCode.Created);
+        ok.GetProperty("sku").GetString()!.Length.ShouldBe(ProductLimits.SkuMaxLength);
+
+        var (tooLong, problem) = await app.SendAsync(HttpMethod.Post, "/api/products", new { code = "S5", name = "Long", sku = new string('9', ProductLimits.SkuMaxLength + 1) });
+        tooLong.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        ErrorKeys(problem, "sku").ShouldBe(["products.SkuTooLong"]);
+    }
+
+    [Theory]
+    [InlineData(DatabaseProvider.Sqlite)]
+    [InlineData(DatabaseProvider.SqlServer)]
+    public async Task Search_also_matches_the_sku(DatabaseProvider provider)
+    {
+        await using var app = await ProductsTestApp.StartAsync(provider);
+        await CreateAsync(app, new { code = "101", name = "Cheese", sku = "STK-CHE-01" });
+        await CreateAsync(app, new { code = "102", name = "Olives", barcode = "869", sku = "OLV-7" });
+        await CreateAsync(app, new { code = "103", name = "Bread" });
+
+        var (_, bySku) = await app.SendAsync(HttpMethod.Get, "/api/products?search=che-0");
+        Codes(bySku).ShouldBe(["101"]);
+
+        var (_, ignoringCase) = await app.SendAsync(HttpMethod.Get, "/api/products?search=olv");
+        Codes(ignoringCase).ShouldBe(["102"]);
+
+        var (_, none) = await app.SendAsync(HttpMethod.Get, "/api/products?search=zzz-none");
+        Codes(none).ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(DatabaseProvider.Sqlite)]
+    [InlineData(DatabaseProvider.SqlServer)]
     public async Task Search_also_matches_the_barcode(DatabaseProvider provider)
     {
         await using var app = await ProductsTestApp.StartAsync(provider);
@@ -419,6 +478,12 @@ public class ProductsApiTests
         rice.LotTracking.ShouldBe(true);
         tracked.GetProperty("lotTracking").GetBoolean().ShouldBeTrue();
 
+        // The stock code is published too; an event without it still reads.
+        await app.SendAsync(HttpMethod.Post, "/api/products", new { code = "202", name = "Flour", sku = "STK-202" });
+        var flour = (await app.OutboxAsync()).Select(m => JsonSerializer.Deserialize<ProductSaved>(m.Payload, JsonSerializerOptions.Web)!).Single(e => e.Code == "202");
+        flour.Sku.ShouldBe("STK-202");
+        rice.Sku.ShouldBeNull();
+
         // An event stored before the target fields existed still reads, with them empty.
         JsonSerializer.Deserialize<ProductSaved>(
             """{"productId":"0e7d3f7a-5d0e-4a39-9f0e-000000000417","code":"1","name":"N","unitPrice":null,"packageTare":null,"shelfLifeDays":null,"barcodePrefix":null,"isActive":true}""",
@@ -431,6 +496,7 @@ public class ProductsApiTests
             JsonSerializerOptions.Web)!;
         old.Barcode.ShouldBeNull();
         old.LotTracking.ShouldBeNull();
+        old.Sku.ShouldBeNull();
     }
 
     [Fact]
@@ -459,6 +525,8 @@ public class ProductsApiTests
         ProductsStrings.Get("UpperTolerance", english).ShouldBe("Upper tolerance (kg)");
         ProductsStrings.Get("Title", english).ShouldBe("Product cards");
         ProductsStrings.Get("Title", turkish).ShouldBe("Ürün kartları");
-        ProductsStrings.Get("SearchPlaceholder", turkish).ShouldBe("PLU, barkod veya ad");
+        ProductsStrings.Get("SearchPlaceholder", turkish).ShouldBe("PLU, barkod, stok kodu veya ad");
+        ProductsStrings.Get("Sku", english).ShouldBe("Stock code (SKU)");
+        ProductsStrings.Get("Sku", turkish).ShouldBe("Stok kodu (SKU)");
     }
 }

@@ -34,6 +34,8 @@ public sealed class ProductsDbContext(DbContextOptions<ProductsDbContext> option
             entity.Property(p => p.Ingredients).HasMaxLength(ProductLimits.IngredientsMaxLength);
             entity.HasIndex(p => p.Code).IsUnique();
             entity.HasIndex(p => p.Barcode);
+            entity.Property(p => p.Sku).HasMaxLength(ProductLimits.SkuMaxLength);
+            entity.HasIndex(p => p.Sku);
         });
     }
 }
@@ -52,6 +54,9 @@ public static class ProductLimits
 
     /// <summary>Maximum length of <see cref="Product.Barcode"/>.</summary>
     public const int BarcodeMaxLength = 64;
+
+    /// <summary>Maximum length of <see cref="Product.Sku"/>.</summary>
+    public const int SkuMaxLength = 64;
 
     /// <summary>Maximum length of <see cref="Product.Ingredients"/>.</summary>
     public const int IngredientsMaxLength = 4000;
@@ -95,6 +100,9 @@ public sealed class Product
 
     /// <summary>Whether the product is managed by lot (batch) numbers.</summary>
     public bool LotTracking { get; set; }
+
+    /// <summary>The stock code (SKU) used by the Stock module and ERP; the PLU stays the scale code. Not unique, like <see cref="Barcode"/>, because ERPs can hold duplicates.</summary>
+    public string? Sku { get; set; }
 
     /// <summary>Ingredients; allergens are marked with asterisks.</summary>
     public string? Ingredients { get; set; }

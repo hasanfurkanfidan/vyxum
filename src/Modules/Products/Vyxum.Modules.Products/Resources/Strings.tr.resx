@@ -40,7 +40,7 @@
   <data name="Saved" xml:space="preserve"><value>Kaydedildi</value></data>
   <data name="NewProduct" xml:space="preserve"><value>Yeni ürün</value></data>
   <data name="Empty" xml:space="preserve"><value>Henüz ürün yok</value></data>
-  <data name="SearchPlaceholder" xml:space="preserve"><value>PLU, barkod veya ad</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>PLU, barkod, stok kodu veya ad</value></data>
   <data name="ModuleName" xml:space="preserve"><value>Ürünler</value></data>
   <data name="PermissionEdit" xml:space="preserve"><value>Ürün kartlarını ekler ve değiştirir</value></data>
   <data name="NotAllowed" xml:space="preserve"><value>Bunun için yetkiniz yok.</value></data>
@@ -114,4 +114,8 @@
   <data name="ImportClose" xml:space="preserve"><value>Kapat</value></data>
   <data name="ImportChooseFile" xml:space="preserve"><value>Dosya seç</value></data>
   <data name="ImportNoFileChosen" xml:space="preserve"><value>Dosya seçilmedi</value></data>
+  <data name="SkuTooLong" xml:space="preserve"><value>Stok kodu çok uzun (en çok 64 karakter).</value></data>
+  <data name="Sku" xml:space="preserve"><value>Stok kodu (SKU)</value></data>
+  <data name="SkuHint" xml:space="preserve"><value>Stok ve ERP için kullanılır. PLU terazi kodu olarak kalır.</value></data>
+  <data name="ImportColumnSku" xml:space="preserve"><value>Stok kodu (SKU)</value></data>
 </root>
