@@ -159,6 +159,9 @@ async function send(method: HttpMethod, path: string, body: unknown, options: Re
   if (options.rawBody !== undefined) {
     headers['Content-Type'] = 'text/plain; charset=utf-8';
     init.body = options.rawBody;
+  } else if (body instanceof FormData) {
+    // The browser sets the multipart Content-Type with its boundary.
+    init.body = body;
   } else if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
     init.body = JSON.stringify(body);

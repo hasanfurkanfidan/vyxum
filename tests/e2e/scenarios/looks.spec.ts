@@ -20,7 +20,7 @@ const screens = [
 /** Data typed in by the scenarios, and the language switch's own "Türkçe": Turkish on purpose. */
 const typedData = [
   'Türkçe',
-  'Deneme Gıda A.Ş.', 'Beyaz peynir 500 g', 'Kaşar 1 kg', 'Lor peyniri 250 g', 'Yanlış ürün seçildi', 'Paketleme terazisi', 'Ücretli örnek',
+  'Deneme Gıda A.Ş.', 'Beyaz peynir 500 g', 'Kaşar 1 kg', 'Lor peyniri 250 g', 'Yanlış ürün seçildi', 'Paketleme terazisi', 'Ücretli örnek', 'İçe aktarılan badem 250 g',
 ];
 
 for (const screen of screens) {
