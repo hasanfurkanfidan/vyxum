@@ -38,6 +38,9 @@ export const HELP_PICTURES = [
   'wait',
 ] as const;
 
+/** A name from HELP_PICTURES. */
+export type HelpPicture = (typeof HELP_PICTURES)[number];
+
 /**
  * The named places of the application's screens that modules may fill (SDK 3). Each slot documents the props its
  * components get; a module's component must render nothing when it has nothing to say.
