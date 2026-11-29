@@ -14,6 +14,9 @@
   <data name="StepPlace" xml:space="preserve"><value>Put it on the scale</value></data>
   <data name="StepPlaceHint" xml:space="preserve"><value>Stop when it turns green</value></data>
   <data name="StepSave" xml:space="preserve"><value>Press Save</value></data>
+  <data name="StepSavePrint" xml:space="preserve"><value>Press Save and print</value></data>
+  <data name="StepStick" xml:space="preserve"><value>Stick the label on the package</value></data>
+  <data name="StepStickHint" xml:space="preserve"><value>Check that name and weight match.</value></data>
   <data name="StepPracticeScale" xml:space="preserve"><value>Tap here to add weight</value></data>
   <data name="StepPracticeScaleHint" xml:space="preserve"><value>These keys replace the product</value></data>
   <data name="Ready" xml:space="preserve"><value>You are ready!</value></data>

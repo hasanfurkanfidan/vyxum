@@ -4,6 +4,7 @@ import type { GuideMode } from './useGuide';
 
 export type GuidePlacement = 'top' | 'bottom' | 'left' | 'right';
 
+/** Steps of a guide without labels; a screen with more steps passes `steps`. */
 export const guideStepCount = 3;
 
 export interface GuideTargetProps {
@@ -12,6 +13,8 @@ export interface GuideTargetProps {
   /** True when this target is the current step. */
   current: boolean;
   step: number;
+  /** How many dots the bubble shows (default 3). */
+  steps?: number;
   /** Translated, at most 4 words. */
   title: string;
   /** Translated small second line. */
@@ -34,14 +37,14 @@ const arrowDirection: Record<GuidePlacement, 'down' | 'up' | 'right' | 'left'> =
  * Wraps one place of a screen that a guide step points at. Full: a solid ring, a bubble with the step and a thick
  * arrow. Light: a dashed ring with the step number only. Anything else renders the children unchanged.
  */
-export function GuideTarget({ mode, current, step, title, hint, placement = 'bottom', className, children }: GuideTargetProps) {
+export function GuideTarget({ mode, current, step, steps = guideStepCount, title, hint, placement = 'bottom', className, children }: GuideTargetProps) {
   if (mode === null || !current) return <div className={className}>{children}</div>;
 
   const light = mode === 'light';
   const bubble = light ? null : (
     <div className="guide-bubble" role="note" data-testid="guide-bubble">
       <div className="guide-bubble__dots" aria-hidden="true">
-        {Array.from({ length: guideStepCount }, (_, index) => (
+        {Array.from({ length: steps }, (_, index) => (
           <span key={index} className={`guide-bubble__dot${index < step ? ' is-done' : ''}`} />
         ))}
       </div>

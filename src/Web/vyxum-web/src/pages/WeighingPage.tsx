@@ -391,6 +391,8 @@ export function WeighingPage() {
   const [zeroing, setZeroing] = useState(false);
   // The last record saved on this screen, for the modules' weighing panel.
   const [lastSaved, setLastSaved] = useState<WeighingPanelProps['lastRecord']>(null);
+  // After a real save with a printed label: the product of that job, until the next weighing starts (guide step 4).
+  const [stickFor, setStickFor] = useState<{ productId: string | null } | null>(null);
   const savingRef = useRef(false);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -475,6 +477,7 @@ export function WeighingPage() {
         setLastSaved({ id: record.id, number: record.number, deviceId: record.deviceId, productId: record.productId, printLabel });
         showNotice({ tone: 'positive', key: 'weighing.Saved', prefix: record.number }, savedNoticeMs);
         void guideCompleted();
+        if (printLabel) setStickFor({ productId: record.productId ?? null });
         break;
       } catch (error) {
         if (!mounted.current) break;
@@ -545,9 +548,17 @@ export function WeighingPage() {
   const productChoiceOpen =
     productsAvailable && (products?.length ?? 0) > 0 && product === null && !productAnswered && !(practiceOn && practiceScaleOn);
   const readyToSave = stable && shown.net !== undefined && isPositive(shown.net) && (target === undefined || target.status === 'within');
+  const printOn = settings?.canPrintLabel === true && !practiceOn;
+  const weightOn = shown.net !== undefined && isPositive(shown.net);
+  // Step 4 (labels on): stick the label, until the weight goes back to zero or the product changes.
+  const stickActive = printOn && stickFor !== null && stickFor.productId === (product?.id ?? null) && weightOn;
+  useEffect(() => {
+    if (stickFor !== null && (practiceOn || !weightOn || stickFor.productId !== (product?.id ?? null))) setStickFor(null);
+  }, [stickFor, practiceOn, weightOn, product?.id]);
   let guideStep: number | null = null;
-  if (deviceId !== null) guideStep = productChoiceOpen ? 1 : readyToSave ? 3 : 2;
-  const guide = useGuide({ flow: weighingFlow, station: deviceId, step: guideStep, practice: practiceOn });
+  if (deviceId !== null) guideStep = stickActive ? 4 : productChoiceOpen ? 1 : readyToSave ? 3 : 2;
+  const guideSteps = printOn ? 4 : 3;
+  const guide = useGuide({ flow: weighingFlow, station: deviceId, step: guideStep, practice: practiceOn, waiting: stickActive });
   guideCompletedRef.current = guide.completed;
   const practiceAvailable = guide.progress?.practiceEnabled === true;
   const showPracticeScale = practiceOn && practiceScaleOn;
@@ -556,13 +567,19 @@ export function WeighingPage() {
     2: showPracticeScale
       ? { title: t('guide.StepPracticeScale'), hint: t('guide.StepPracticeScaleHint') }
       : { title: t('guide.StepPlace'), hint: t('guide.StepPlaceHint') },
-    3: { title: t('guide.StepSave') },
+    3: { title: printOn ? t('guide.StepSavePrint') : t('guide.StepSave') },
+    4: { title: t('guide.StepStick'), hint: t('guide.StepStickHint') },
   };
   const target2OnScale = showPracticeScale && guideStep === 2 && !readyToSave;
-  const guideFor = (step: number, onScale = false) => ({
+  // Where each step points: step 2 at the live weight (or the practice scale), step 3 at the Save button (the print
+  // button when labels are on), step 4 at the notice area.
+  const targetPlace = (step: number): string =>
+    step === 2 ? (target2OnScale ? 'scale' : 'main') : step === 3 ? (printOn ? 'print' : 'save') : 'main';
+  const guideFor = (step: number, place = 'main') => ({
     mode: guide.mode,
-    current: guideStep === step && (step !== 2 || onScale === target2OnScale),
+    current: guideStep === step && targetPlace(step) === place,
     step,
+    steps: guideSteps,
     title: guideTexts[step]?.title ?? '',
     ...(guideTexts[step]?.hint ? { hint: guideTexts[step]?.hint } : {}),
   });
@@ -734,7 +751,7 @@ export function WeighingPage() {
           {liveBody}
 
           <div className="weighing__buttons">
-            <GuideTarget {...guideFor(3)} placement="bottom" className="weighing__save-wrap">
+            <GuideTarget {...guideFor(3, 'save')} placement="bottom" className="weighing__save-wrap">
               <button
                 type="button"
                 className="button button--primary button--operator weighing__save"
@@ -747,10 +764,20 @@ export function WeighingPage() {
                 {t('weighing.SaveRecord')}
               </button>
             </GuideTarget>
-            {settings.canPrintLabel && !practiceOn ? (
-              <button type="button" className="button button--operator" disabled={!hasDevice || saving} onClick={() => void save(true)}>
-                {t('weighing.SaveAndPrint')}
-              </button>
+            {printOn ? (
+              <GuideTarget {...guideFor(3, 'print')} placement="bottom">
+                <button
+                  type="button"
+                  className="button button--operator"
+                  disabled={!hasDevice || saving}
+                  onClick={() => {
+                    if (guideStep !== null && guideStep < 3) guide.pressClosed();
+                    void save(true);
+                  }}
+                >
+                  {t('weighing.SaveAndPrint')}
+                </button>
+              </GuideTarget>
             ) : null}
             {stationTare ? (
               <button type="button" className="button button--quiet button--operator" onClick={() => setStationTare(null)}>
@@ -776,9 +803,11 @@ export function WeighingPage() {
             </button>
           </div>
 
-          <p className={`weighing__notice${notice ? ` weighing__notice--${notice.tone}` : ''}`} role="status" aria-live="polite">
-            {notice ? (notice.prefix ? `${notice.prefix} ${t(notice.key)}` : t(notice.key)) : null}
-          </p>
+          <GuideTarget {...guideFor(4)} placement="top">
+            <p className={`weighing__notice${notice ? ` weighing__notice--${notice.tone}` : ''}`} role="status" aria-live="polite">
+              {notice ? (notice.prefix ? `${notice.prefix} ${t(notice.key)}` : t(notice.key)) : null}
+            </p>
+          </GuideTarget>
         </section>
 
         <aside className="weighing__side">
@@ -849,7 +878,7 @@ export function WeighingPage() {
           ) : null}
 
           {showPracticeScale ? (
-            <GuideTarget {...guideFor(2, true)} placement="top">
+            <GuideTarget {...guideFor(2, 'scale')} placement="top">
               <PracticeScale value={practiceWeight ?? practiceEmpty(practiceUnit)} unit={practiceUnit} onChange={setPracticeWeight} />
             </GuideTarget>
           ) : null}

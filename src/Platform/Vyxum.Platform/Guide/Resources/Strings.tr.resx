@@ -14,6 +14,9 @@
   <data name="StepPlace" xml:space="preserve"><value>Teraziye koyun</value></data>
   <data name="StepPlaceHint" xml:space="preserve"><value>Yeşil olunca durun</value></data>
   <data name="StepSave" xml:space="preserve"><value>Kaydet'e basın</value></data>
+  <data name="StepSavePrint" xml:space="preserve"><value>Kaydet ve bas'a basın</value></data>
+  <data name="StepStick" xml:space="preserve"><value>Etiketi pakete yapıştırın</value></data>
+  <data name="StepStickHint" xml:space="preserve"><value>Ad ve ağırlık paketle aynı mı, bakın.</value></data>
   <data name="StepPracticeScale" xml:space="preserve"><value>Buraya basarak koyun</value></data>
   <data name="StepPracticeScaleHint" xml:space="preserve"><value>Ürün yerine bu tuşlar</value></data>
   <data name="Ready" xml:space="preserve"><value>Hazırsınız!</value></data>

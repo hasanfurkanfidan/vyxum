@@ -18,6 +18,8 @@ export interface UseGuideOptions {
   step: number | null;
   /** Practice: the guide is always full and the server's level is ignored. */
   practice?: boolean;
+  /** The screen is waiting for the next job at this step (for example the label to be stuck on), so it is never "stuck". */
+  waiting?: boolean;
 }
 
 export interface GuideState {
@@ -42,7 +44,7 @@ export interface GuideState {
  * State of the guide on one screen. The guide never opens by itself: it is drawn only for the level the server
  * computed (fading), after "Show", or in practice. Hiding is for this page visit only.
  */
-export function useGuide({ flow, station, step, practice = false }: UseGuideOptions): GuideState {
+export function useGuide({ flow, station, step, practice = false, waiting = false }: UseGuideOptions): GuideState {
   const [progress, setProgress] = useState<GuideProgress | null>(null);
   const [shown, setShown] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -101,10 +103,10 @@ export function useGuide({ flow, station, step, practice = false }: UseGuideOpti
 
   // Stuck: the step did not change for a while while the guide is closed.
   useEffect(() => {
-    if (!closed || practice || step === null || stuckSeconds <= 0) return;
+    if (!closed || practice || waiting || step === null || stuckSeconds <= 0) return;
     const timer = setTimeout(() => setStuck(true), stuckSeconds * 1000);
     return () => clearTimeout(timer);
-  }, [closed, practice, step, stuckSeconds]);
+  }, [closed, practice, waiting, step, stuckSeconds]);
 
   useEffect(() => {
     if (!ready) return;

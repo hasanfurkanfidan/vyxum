@@ -215,6 +215,99 @@ describe('guide on the weighing screen', () => {
   });
 });
 
+describe('guide with labels on', () => {
+  // The guide stays full after a job, so step 4 can be drawn.
+  const labelSetup = (extra: Options = {}) =>
+    guideSetup('full', {
+      weighing: { canPrintLabel: true },
+      state: 'Motion',
+      routes: { 'POST /api/guide/weighing/completed': () => jsonResponse(progress('full', { completed: 1 })) },
+      ...extra,
+    });
+  const dotsOf = () => document.querySelectorAll('[data-testid="guide-bubble"] .guide-bubble__dot').length;
+
+  it('points step 3 at the print button, with four steps', async () => {
+    labelSetup();
+    const user = userEvent.setup();
+    renderWeighing();
+    await ready();
+    await user.click(await screen.findByRole('button', { name: /Antep Fıstığı, kavrulmuş/ }));
+    FakeEventSource.of('/api/devices/scale-1/live').emit(reading('1.260'));
+
+    expect(await screen.findByText("Kaydet ve bas'a basın")).toBeInTheDocument();
+    expect(screen.queryByText("Kaydet'e basın")).not.toBeInTheDocument();
+    expect(dotsOf()).toBe(4);
+    const target = screen.getByTestId('guide-bubble').closest('[data-guide-step]');
+    expect(target).toContainElement(screen.getByRole('button', { name: 'Kaydet ve etiket bas' }));
+    expect(target).not.toContainElement(screen.getByRole('button', { name: 'Tartımı kaydet' }));
+  });
+
+  it('shows step 4 after a save with print until the weight returns to zero', async () => {
+    const fetchMock = labelSetup();
+    const user = userEvent.setup();
+    renderWeighing();
+    await ready();
+    await user.click(await screen.findByRole('button', { name: /Antep Fıstığı, kavrulmuş/ }));
+    FakeEventSource.of('/api/devices/scale-1/live').emit(reading('1.260'));
+    await user.click(await screen.findByRole('button', { name: 'Kaydet ve etiket bas' }));
+
+    expect(await screen.findByText('Etiketi pakete yapıştırın')).toBeInTheDocument();
+    expect(screen.getByText('Ad ve ağırlık paketle aynı mı, bakın.')).toBeInTheDocument();
+    expect(dotsOf()).toBe(4);
+    expect(callsTo(fetchMock, 'POST /api/weighing/records')).toBe(1);
+
+    FakeEventSource.of('/api/devices/scale-1/live').emit(reading('0.000'));
+    await waitFor(() => expect(screen.queryByText('Etiketi pakete yapıştırın')).not.toBeInTheDocument());
+  });
+
+  it('ends step 4 when the product changes', async () => {
+    labelSetup({ products: [pistachio, coffee] });
+    const user = userEvent.setup();
+    renderWeighing();
+    await ready();
+    await user.click(await screen.findByRole('button', { name: /Antep Fıstığı, kavrulmuş/ }));
+    FakeEventSource.of('/api/devices/scale-1/live').emit(reading('1.260'));
+    await user.click(await screen.findByRole('button', { name: 'Kaydet ve etiket bas' }));
+    expect(await screen.findByText('Etiketi pakete yapıştırın')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Türk kahvesi/ }));
+    await waitFor(() => expect(screen.queryByText('Etiketi pakete yapıştırın')).not.toBeInTheDocument());
+  });
+
+  it('keeps step 4 away after a plain save', async () => {
+    labelSetup();
+    const user = userEvent.setup();
+    renderWeighing();
+    await ready();
+    await user.click(await screen.findByRole('button', { name: /Antep Fıstığı, kavrulmuş/ }));
+    FakeEventSource.of('/api/devices/scale-1/live').emit(reading('1.260'));
+    await user.click(await screen.findByRole('button', { name: 'Tartımı kaydet' }));
+    await screen.findByText('000142 kaydedildi');
+    expect(screen.queryByText('Etiketi pakete yapıştırın')).not.toBeInTheDocument();
+  });
+
+  it('keeps three steps and no print button in practice', async () => {
+    labelSetup();
+    const user = userEvent.setup();
+    renderWeighing();
+    await ready();
+    await user.click(await screen.findByRole('button', { name: 'Alıştırma' }));
+    await screen.findByTestId('practice-banner');
+    await user.click(screen.getByTestId('practice-plus-100'));
+    expect(await screen.findByText("Kaydet'e basın")).toBeInTheDocument();
+    expect(dotsOf()).toBe(3);
+    expect(screen.queryByRole('button', { name: 'Kaydet ve etiket bas' })).not.toBeInTheDocument();
+  });
+
+  it('shows three steps when labels are off', async () => {
+    guideSetup('full', { state: 'Motion' });
+    renderWeighing();
+    await ready();
+    await screen.findByText('Ürüne dokunun');
+    expect(dotsOf()).toBe(3);
+  });
+});
+
 describe('practice on the weighing screen', () => {
   it('sends no record, no scale command and no guide progress, and hides module slots', async () => {
     const labels: UiModule = { id: 'labels', version: '1.0.0', requiresLicense: true, license: 'licensed', ui: { entry: '/modules/labels/index.js', sdkVersion: 3 } };
