@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-
 import { onSignInRequired } from './lib/api';
 import { I18nProvider } from './i18n/I18nProvider';
 import { GlossaryPage } from './pages/GlossaryPage';
+import { HowToPage } from './pages/HowToPage';
 import { ProductsPage } from './pages/ProductsPage';
 import { RecordsPage } from './pages/RecordsPage';
 import { WeighingPage } from './pages/WeighingPage';
@@ -107,6 +108,7 @@ function MainScreens() {
         <Route path={routes.settingsGuide} element={<GuidePage />} />
         <Route path={routes.settingsLicense} element={<ModulesLicensePage />} />
         <Route path={routes.settingsAbout} element={<AboutPage />} />
+        <Route path={routes.help} element={<HowToPage />} />
         <Route path={routes.glossary} element={<GlossaryPage />} />
         <Route path={routes.module} element={<ModuleScreen />} />
         <Route path="*" element={<Navigate to={routes.weighing} replace />} />
