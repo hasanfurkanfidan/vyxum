@@ -133,14 +133,14 @@ public class MigrationTests
     }
 
     [Fact]
-    public async Task An_existing_sqlite_database_is_backed_up_before_migrating_and_ten_backups_are_kept()
+    public async Task An_existing_sqlite_database_is_backed_up_before_migrating_and_the_newest_fourteen_backups_are_kept()
     {
         await using var database = CreateOrSkip(DatabaseProvider.Sqlite);
         await PreMigrationDatabase.CreateAsync(database, Ct);
 
         var backups = Path.Combine(database.DataDirectory!, "backups");
         Directory.CreateDirectory(backups);
-        for (var i = 0; i < 12; i++)
+        for (var i = 0; i < 16; i++)
         {
             var old = Path.Combine(backups, $"vyxum-2020010{i % 9 + 1}-1200{i:00}-migration.db");
             await File.WriteAllTextAsync(old, "old", Ct);
@@ -150,7 +150,7 @@ public class MigrationTests
         await using var host = await StartAsync(database);
 
         var files = Directory.GetFiles(backups);
-        files.Length.ShouldBe(10);
+        files.Length.ShouldBe(BackupOptions.DefaultKeepCount);
         var latest = host.Services.GetRequiredService<IDatabaseBackups>().GetLatest();
         latest.ShouldNotBeNull();
         latest.CreatedAtUtc.ShouldBe(DateTime.UtcNow, TimeSpan.FromMinutes(5));

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Yedekler</value></data>
+  <data name="Lead" xml:space="preserve"><value>Vyxum kayıtlarınızı her gece kopyalar ve en yeni kopyaları burada tutar. Bunlardan herhangi birine geri dönebilirsiniz.</value></data>
+  <data name="NightlyOn" xml:space="preserve"><value>Her gece saat {0} otomatik yedek alınır. En yeni {1} yedek saklanır.</value></data>
+  <data name="NightlyOff" xml:space="preserve"><value>Gece otomatik yedeği kapalı.</value></data>
+  <data name="LastNightlyOk" xml:space="preserve"><value>Son otomatik yedek: {0}</value></data>
+  <data name="LastNightlyFailed" xml:space="preserve"><value>Son otomatik yedek {0} tarihinde alınamadı: {1}</value></data>
+  <data name="NoNightlyYet" xml:space="preserve"><value>Henüz otomatik yedek alınmadı.</value></data>
+  <data name="NoBackups" xml:space="preserve"><value>Henüz yedek yok.</value></data>
+  <data name="BackUpNow" xml:space="preserve"><value>Şimdi yedekle</value></data>
+  <data name="BackingUp" xml:space="preserve"><value>Yedekleniyor…</value></data>
+  <data name="BackedUp" xml:space="preserve"><value>Yedek alındı.</value></data>
+  <data name="ColumnTime" xml:space="preserve"><value>Zaman</value></data>
+  <data name="ColumnReason" xml:space="preserve"><value>Neden</value></data>
+  <data name="ColumnSize" xml:space="preserve"><value>Boyut</value></data>
+  <data name="Reason.nightly" xml:space="preserve"><value>Gece otomatik</value></data>
+  <data name="Reason.manual" xml:space="preserve"><value>Elle alındı</value></data>
+  <data name="Reason.migration" xml:space="preserve"><value>Güncelleme öncesi</value></data>
+  <data name="Reason.beforerestore" xml:space="preserve"><value>Geri yükleme öncesi</value></data>
+  <data name="Reason.other" xml:space="preserve"><value>Diğer</value></data>
+  <data name="Restore" xml:space="preserve"><value>Geri yükle</value></data>
+  <data name="RestoreTitle" xml:space="preserve"><value>Bu yedek geri yüklensin mi?</value></data>
+  <data name="RestoreWarning" xml:space="preserve"><value>{0} tarihinden sonra yapılan tüm değişiklikler kaybolacak.</value></data>
+  <data name="RestoreSafety" xml:space="preserve"><value>Önce şu anki verinin yedeği alınır; böylece bu işlem geri alınabilir.</value></data>
+  <data name="RestoreConfirmLabel" xml:space="preserve"><value>Bu yedekten sonra yapılan değişikliklerin kaybolacağını anlıyorum.</value></data>
+  <data name="RestoreAction" xml:space="preserve"><value>Bu yedeği geri yükle</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Vazgeç</value></data>
+  <data name="Restoring" xml:space="preserve"><value>Geri yükleniyor…</value></data>
+  <data name="RestoreDone" xml:space="preserve"><value>Yedek geri yüklendi. Sayfa yeniden yüklenecek.</value></data>
+  <data name="RestoreFailed" xml:space="preserve"><value>Yedek geri yüklenemedi.</value></data>
+  <data name="RemoteNote" xml:space="preserve"><value>Yedek almak ve geri yüklemek yalnızca Vyxum'un kurulu olduğu bilgisayarda yapılabilir.</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>Yedekler yüklenemedi.</value></data>
+  <data name="SqlServerLocation" xml:space="preserve"><value>SQL Server yedeklerini SQL Server bilgisayarında şu klasöre yazar: {0}</value></data>
+  <data name="Folder" xml:space="preserve"><value>Yedek klasörü: {0}</value></data>
+  <data name="LocalOnly" xml:space="preserve"><value>Bu işlem yalnızca Vyxum'un kurulu olduğu bilgisayarda yapılabilir.</value></data>
+  <data name="NotAllowed" xml:space="preserve"><value>Yedekleri yönetme yetkiniz yok.</value></data>
+  <data name="ConfirmationRequired" xml:space="preserve"><value>Önce geri yüklemeyi onaylayın.</value></data>
+  <data name="NotFound" xml:space="preserve"><value>Bu yedek artık yok.</value></data>
+  <data name="Invalid" xml:space="preserve"><value>Bu yedek bozuk ya da bir Vyxum yedeği değil, bu yüzden geri yüklenmedi. Hiçbir şey değişmedi.</value></data>
+  <data name="BeforeRestoreFailed" xml:space="preserve"><value>Şu anki verinin yedeği alınamadı, bu yüzden hiçbir şey geri yüklenmedi.</value></data>
+  <data name="NothingToBackUp" xml:space="preserve"><value>Yedeklenecek veritabanı henüz yok.</value></data>
+  <data name="Failed" xml:space="preserve"><value>Yedek alınamadı. Ayrıntı için Vyxum günlüğüne bakın.</value></data>
+  <data name="RestoreInterrupted" xml:space="preserve"><value>Geri yükleme tamamlanamadı. Veritabanını kontrol edin, sonra yeniden deneyin ya da ondan önce alınan yedeği geri yükleyin.</value></data>
+  <data name="SqlServerNoPermission" xml:space="preserve"><value>SQL Server isteği reddetti. SQL Server girişinin bu veritabanını yedekleme ve geri yükleme izni olmalı.</value></data>
+  <data name="SqlServerPathNotWritable" xml:space="preserve"><value>SQL Server yedek klasörünü kullanamadı. Klasörün var olduğunu ve SQL Server hizmet hesabının oraya yazabildiğini kontrol edin.</value></data>
+  <data name="SqlServerNoDirectory" xml:space="preserve"><value>SQL Server yedek klasörünü bildirmedi. Veritabanı yöneticinizden Vyxum:Backup:SqlServerDirectory ayarını yapmasını isteyin.</value></data>
+</root>

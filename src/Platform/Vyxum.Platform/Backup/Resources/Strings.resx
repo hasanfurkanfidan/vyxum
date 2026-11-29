@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Backups</value></data>
+  <data name="Lead" xml:space="preserve"><value>Vyxum copies your records every night and keeps the newest copies here. You can go back to any of them.</value></data>
+  <data name="NightlyOn" xml:space="preserve"><value>Automatic backup every night at {0}. The newest {1} backups are kept.</value></data>
+  <data name="NightlyOff" xml:space="preserve"><value>Automatic nightly backup is turned off.</value></data>
+  <data name="LastNightlyOk" xml:space="preserve"><value>Last automatic backup: {0}</value></data>
+  <data name="LastNightlyFailed" xml:space="preserve"><value>The last automatic backup failed at {0}: {1}</value></data>
+  <data name="NoNightlyYet" xml:space="preserve"><value>No automatic backup has been taken yet.</value></data>
+  <data name="NoBackups" xml:space="preserve"><value>There are no backups yet.</value></data>
+  <data name="BackUpNow" xml:space="preserve"><value>Back up now</value></data>
+  <data name="BackingUp" xml:space="preserve"><value>Backing up…</value></data>
+  <data name="BackedUp" xml:space="preserve"><value>The backup was taken.</value></data>
+  <data name="ColumnTime" xml:space="preserve"><value>Time</value></data>
+  <data name="ColumnReason" xml:space="preserve"><value>Reason</value></data>
+  <data name="ColumnSize" xml:space="preserve"><value>Size</value></data>
+  <data name="Reason.nightly" xml:space="preserve"><value>Nightly</value></data>
+  <data name="Reason.manual" xml:space="preserve"><value>Back up now</value></data>
+  <data name="Reason.migration" xml:space="preserve"><value>Before an update</value></data>
+  <data name="Reason.beforerestore" xml:space="preserve"><value>Before a restore</value></data>
+  <data name="Reason.other" xml:space="preserve"><value>Other</value></data>
+  <data name="Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="RestoreTitle" xml:space="preserve"><value>Restore this backup?</value></data>
+  <data name="RestoreWarning" xml:space="preserve"><value>All changes made after {0} will be lost.</value></data>
+  <data name="RestoreSafety" xml:space="preserve"><value>A backup of the current data is taken first, so this can be undone.</value></data>
+  <data name="RestoreConfirmLabel" xml:space="preserve"><value>I understand that changes made after this backup will be lost.</value></data>
+  <data name="RestoreAction" xml:space="preserve"><value>Restore this backup</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Restoring" xml:space="preserve"><value>Restoring…</value></data>
+  <data name="RestoreDone" xml:space="preserve"><value>The backup was restored. The page will reload.</value></data>
+  <data name="RestoreFailed" xml:space="preserve"><value>The backup could not be restored.</value></data>
+  <data name="RemoteNote" xml:space="preserve"><value>Backups can only be taken and restored on the computer where Vyxum is installed.</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>The backups could not be loaded.</value></data>
+  <data name="SqlServerLocation" xml:space="preserve"><value>SQL Server writes its backups on the SQL Server computer, in: {0}</value></data>
+  <data name="Folder" xml:space="preserve"><value>Backup folder: {0}</value></data>
+  <data name="LocalOnly" xml:space="preserve"><value>This can only be done on the computer where Vyxum is installed.</value></data>
+  <data name="NotAllowed" xml:space="preserve"><value>You are not allowed to manage backups.</value></data>
+  <data name="ConfirmationRequired" xml:space="preserve"><value>Confirm the restore first.</value></data>
+  <data name="NotFound" xml:space="preserve"><value>This backup no longer exists.</value></data>
+  <data name="Invalid" xml:space="preserve"><value>This backup is damaged or is not a Vyxum backup, so it was not restored. Nothing was changed.</value></data>
+  <data name="BeforeRestoreFailed" xml:space="preserve"><value>A backup of the current data could not be taken, so nothing was restored.</value></data>
+  <data name="NothingToBackUp" xml:space="preserve"><value>There is no database to back up yet.</value></data>
+  <data name="Failed" xml:space="preserve"><value>The backup failed. See the Vyxum log for details.</value></data>
+  <data name="RestoreInterrupted" xml:space="preserve"><value>The restore did not finish. Check the database, then try again or restore the backup taken before it.</value></data>
+  <data name="SqlServerNoPermission" xml:space="preserve"><value>SQL Server refused the request. The SQL Server login needs permission to back up and restore this database.</value></data>
+  <data name="SqlServerPathNotWritable" xml:space="preserve"><value>SQL Server could not use the backup folder. Check that the folder exists and that the SQL Server service account can write to it.</value></data>
+  <data name="SqlServerNoDirectory" xml:space="preserve"><value>SQL Server did not tell its backup folder. Ask your database administrator to set Vyxum:Backup:SqlServerDirectory.</value></data>
+</root>

@@ -35,7 +35,23 @@ internal sealed partial class ModuleDatabaseInitializer(
 {
     private const string PlatformName = "platform";
 
+    // The initializer also runs after a restore; two runs at once would plan the same migrations twice.
+    private readonly SemaphoreSlim _running = new(1, 1);
+
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
+    {
+        await _running.WaitAsync(cancellationToken);
+        try
+        {
+            await InitializeCoreAsync(cancellationToken);
+        }
+        finally
+        {
+            _running.Release();
+        }
+    }
+
+    private async Task InitializeCoreAsync(CancellationToken cancellationToken)
     {
         settings.EnsureStorageDirectory();
 

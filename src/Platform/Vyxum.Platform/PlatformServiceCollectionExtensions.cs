@@ -79,12 +79,32 @@ public static class PlatformServiceCollectionExtensions
         services.AddDbContext<PlatformDbContext>((provider, options) =>
             provider.GetRequiredService<DatabaseSettings>().Configure(options));
         var backupsDirectory = Path.Combine(DatabaseSettings.GetDataDirectory(configuration), "backups");
+        services.Configure<BackupOptions>(configuration.GetSection(BackupOptions.SectionName));
+        services.AddSingleton(provider => new BackupIndex(
+            Path.Combine(backupsDirectory, "index.json"),
+            provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<BackupIndex>>()));
+        services.AddSingleton<IBackupEngine>(provider => databaseSettings.Provider == DatabaseProvider.Sqlite
+            ? new SqliteBackupEngine(
+                databaseSettings,
+                backupsDirectory,
+                provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<SqliteBackupEngine>>())
+            : new SqlServerBackupEngine(
+                databaseSettings,
+                provider.GetRequiredService<BackupIndex>(),
+                provider.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<BackupOptions>>(),
+                provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<SqlServerBackupEngine>>()));
         services.AddSingleton(provider => new DatabaseBackups(
-            provider.GetRequiredService<DatabaseSettings>(),
+            databaseSettings,
             backupsDirectory,
             provider.GetRequiredService<TimeProvider>(),
+            provider.GetRequiredService<IBackupEngine>(),
+            provider.GetRequiredService<BackupIndex>(),
+            provider.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<BackupOptions>>(),
+            provider,
             provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<DatabaseBackups>>()));
         services.AddSingleton<IDatabaseBackups>(provider => provider.GetRequiredService<DatabaseBackups>());
+        services.AddHostedService<NightlyBackupService>();
+        services.AddUiStrings(BackupStrings.KeyPrefix, BackupStrings.ResourceManager);
         services.AddSingleton<IModuleDatabaseInitializer, ModuleDatabaseInitializer>();
 
         services.TryAddSingleton(TimeProvider.System);
