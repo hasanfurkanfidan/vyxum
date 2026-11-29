@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { useNavigate } from 'react-router-dom';
 import { useI18n } from '../../i18n/I18nProvider';
 import type { SetupStatus } from '../../lib/setup';
+import { AppearanceSwitch } from '../../shell/AppearanceSwitch';
 import { LanguageSwitch } from '../../shell/LanguageSwitch';
 import { useModules } from '../../shell/ModulesProvider';
 import { routes } from '../../shell/navigation';
@@ -239,6 +240,7 @@ export function SetupWizard() {
               })}
             </ol>
             <p className="wizard__privacy">{t('setup.PrivacyNote')}</p>
+            <AppearanceSwitch />
             <LanguageSwitch />
           </nav>
           <main className="wizard__main">{content}</main>

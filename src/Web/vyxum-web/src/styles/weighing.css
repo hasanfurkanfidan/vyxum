@@ -149,19 +149,19 @@
 }
 
 .weighing__input {
-  height: 46px;
+  height: var(--row-height);
   padding: 0 12px;
 }
 
 .weighing__product-list {
   display: flex;
   flex-direction: column;
-  max-height: calc(46px * 6);
+  max-height: calc(var(--row-height) * 6);
   overflow-y: auto;
 }
 
 .weighing__product {
-  min-height: 46px;
+  min-height: var(--row-height);
   padding: 0 10px;
   border: 0;
   border-top: var(--rule-row);
@@ -302,7 +302,7 @@
 
 .target__bar {
   position: relative;
-  height: 18px;
+  height: var(--bar-height);
   margin: 4px 0;
   background: var(--color-track);
   border-radius: var(--radius-small);

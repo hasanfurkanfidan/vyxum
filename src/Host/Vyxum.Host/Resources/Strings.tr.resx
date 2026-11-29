@@ -16,6 +16,10 @@
   <data name="Language" xml:space="preserve"><value>Dil</value></data>
   <data name="Turkish" xml:space="preserve"><value>Türkçe</value></data>
   <data name="English" xml:space="preserve"><value>English</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Görünüm</value></data>
+  <data name="Light" xml:space="preserve"><value>Açık</value></data>
+  <data name="Dark" xml:space="preserve"><value>Koyu</value></data>
+  <data name="LargeTouch" xml:space="preserve"><value>Büyük dokunmatik</value></data>
   <data name="Save" xml:space="preserve"><value>Kaydet</value></data>
   <data name="Cancel" xml:space="preserve"><value>Vazgeç</value></data>
   <data name="Search" xml:space="preserve"><value>Ara</value></data>

@@ -19,8 +19,8 @@ const desktop = { ...devices['Desktop Chrome'], ...channel, ...launch, viewport:
  * One server for the whole run, so scenarios run one after another in this order:
  *  1. setup: the first-run wizard on an empty database (every later project needs it);
  *  2. core: weighing, products, records, devices and license screens in Turkish;
- *  3. looks: the main screens in English, and in Turkish on a 1280×800 touch panel. The open-core screens have no
- *     dark theme or large touch layout yet; when a screen gets one, add a project with colorScheme: 'dark' here.
+ *  3. looks: the main screens in English, in Turkish on a 1280×800 touch panel, in Turkish with the dark
+ *     appearance, and in Turkish with the large touch appearance on the touch panel.
  * Real-device checks (real-scale.spec.ts) run only when VYXUM_E2E_REAL_URL is set.
  */
 export default defineConfig<VyxumOptions>({
@@ -64,6 +64,19 @@ export default defineConfig<VyxumOptions>({
       dependencies: ['core'],
       // A 10-inch touch panel in landscape, as on a production line.
       use: { ...desktop, culture: 'tr', viewport: { width: 1280, height: 800 }, hasTouch: true, isMobile: false },
+    },
+    {
+      name: 'looks-tr-dark',
+      testMatch: /looks\.spec\.ts/,
+      dependencies: ['core'],
+      use: { ...desktop, culture: 'tr', colorScheme: 'dark', appearance: 'dark' },
+    },
+    {
+      name: 'looks-tr-large',
+      testMatch: /looks\.spec\.ts/,
+      dependencies: ['core'],
+      // Large touch view on the same 10-inch touch panel.
+      use: { ...desktop, culture: 'tr', viewport: { width: 1280, height: 800 }, hasTouch: true, isMobile: false, appearance: 'large' },
     },
     {
       name: 'real-device',

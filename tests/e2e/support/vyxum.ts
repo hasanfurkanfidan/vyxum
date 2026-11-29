@@ -8,6 +8,8 @@ export type Culture = 'tr' | 'en';
 /** Per-project settings: the language a scenario runs in. Colour scheme and touch come from Playwright's own options. */
 export interface VyxumOptions {
   culture: Culture;
+  /** The appearance the browser starts with (the choice in the sidebar, kept in local storage). */
+  appearance: 'light' | 'dark' | 'large';
 }
 
 const stringCache = new Map<Culture, Promise<Record<string, string>>>();
@@ -100,9 +102,17 @@ function fakeScale(name: string): FakeScale {
 
 export const test = base.extend<Fixtures & VyxumOptions>({
   culture: ['tr', { option: true }],
+  appearance: ['light', { option: true }],
 
   // Every page starts in the project's language.
-  context: async ({ context, culture }, use) => {
+  context: async ({ context, culture, appearance }, use) => {
+    await context.addInitScript((value) => {
+      try {
+        if (!window.localStorage.getItem('vyxum.appearance')) window.localStorage.setItem('vyxum.appearance', value);
+      } catch {
+        // Storage may be blocked.
+      }
+    }, appearance);
     await context.addCookies([{ name: '.AspNetCore.Culture', value: encodeURIComponent(`c=${culture}|uic=${culture}`), url: baseUrl }]);
     await use(context);
   },
