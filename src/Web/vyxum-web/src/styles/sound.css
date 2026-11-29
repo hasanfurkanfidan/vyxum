@@ -1,0 +1,16 @@
+/* Sound settings section of Settings > Devices */
+.sound__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 6px 0;
+}
+
+.sound__row .stations__check {
+  flex: 1 1 200px;
+}
+
+.sound__row .input {
+  width: auto;
+}

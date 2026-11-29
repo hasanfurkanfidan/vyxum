@@ -18,6 +18,7 @@ import { fill, useConnectionText } from '../../components/devices/deviceText';
 import { ConnectionStatus, LiveWeightPanel } from '../../components/devices/LiveWeightPanel';
 import { ScaleSetupFlow } from '../../components/devices/ScaleSetupFlow';
 import { PageHeader } from '../../shell/PageHeader';
+import { SoundSection } from './SoundSection';
 import '../../styles/devices.css';
 
 /** The live status of the list is asked again this often. */
@@ -265,6 +266,7 @@ export function DevicesPage() {
           </table>
         </section>
       )}
+      <SoundSection />
     </div>
   );
 }
