@@ -90,7 +90,7 @@ Senaryolar `scenarios/` içindedir. Hepsi aynı sunucuyu şu sırayla kullanır 
 1. `setup`: `01-setup.spec.ts`, boş veritabanında sihirbaz. Teraziyi, firmayı ve iki ürünü ekler.
 2. `core`: dosya sırasıyla `02-…` ile `09-…` arası, Türkçe. Sonraki dosyalar öncekilerin oluşturduğunu kullanabilir
    (tartım senaryosu ürün senaryosunun eklediği ürünü tartar); bunu senaryonun açıklamasında yazın.
-3. `looks-…`: `looks.spec.ts` ana ekranları İngilizce ve 1280×800 dokunmatik ekranda dolaşır. Yeni ekranı listesine
+3. `looks-…`: `looks.spec.ts` ana ekranları İngilizce, 1280×800 dokunmatik ekranda, koyu görünümde ve büyük dokunmatik görünümde (1280×800) dolaşır. Yeni ekranı listesine
    ekleyin.
 4. `real-device`: `real-scale.spec.ts`, yalnızca kurulu bir Vyxum varken.
 

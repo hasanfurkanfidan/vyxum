@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { useT } from '../i18n/I18nProvider';
+import { AppearanceSwitch } from './AppearanceSwitch';
 import { LanguageSwitch } from './LanguageSwitch';
 import { useModules } from './ModulesProvider';
 import { useModuleUi } from './ModuleUiProvider';
@@ -80,6 +81,7 @@ export function Sidebar() {
         </div>
       ) : null}
 
+      <AppearanceSwitch />
       <LanguageSwitch />
     </nav>
   );

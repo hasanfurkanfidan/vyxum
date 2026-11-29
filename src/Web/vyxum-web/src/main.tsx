@@ -17,8 +17,10 @@ import './styles/base.css';
 import './styles/shell.css';
 
 import { App, AppProviders } from './App';
+import { initAppearance } from './lib/appearance';
 
 installShared();
+initAppearance();
 
 const container = document.getElementById('root');
 if (!container) throw new Error('The root element is missing from index.html.');

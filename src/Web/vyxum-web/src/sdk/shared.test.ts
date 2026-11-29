@@ -40,8 +40,8 @@ describe('shared modules for module screens', () => {
     }
   });
 
-  it('offers the operator tones from SDK version 5 on', () => {
-    expect(sdk.sdkVersion).toBeGreaterThanOrEqual(5);
+  it('offers the operator tones from SDK version 6 on', () => {
+    expect(sdk.sdkVersion).toBeGreaterThanOrEqual(6);
     expect(typeof sdk.playTone).toBe('function');
     expect(() => sdk.playTone('ok')).not.toThrow();
   });

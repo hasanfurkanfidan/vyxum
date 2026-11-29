@@ -16,6 +16,10 @@
   <data name="Language" xml:space="preserve"><value>Language</value></data>
   <data name="Turkish" xml:space="preserve"><value>Türkçe</value></data>
   <data name="English" xml:space="preserve"><value>English</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="LargeTouch" xml:space="preserve"><value>Large touch</value></data>
   <data name="Save" xml:space="preserve"><value>Save</value></data>
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Search" xml:space="preserve"><value>Search</value></data>
@@ -40,4 +44,39 @@
   <data name="ProLocked" xml:space="preserve"><value>Locked</value></data>
   <data name="PreviewRequestTrial" xml:space="preserve"><value>Request a trial license</value></data>
   <data name="PreviewLicenseNote" xml:space="preserve"><value>Not available without a license.</value></data>
+  <data name="HowTo" xml:space="preserve"><value>How to use</value></data>
+  <data name="HowToIntro" xml:space="preserve"><value>Touch a topic to see the steps.</value></data>
+  <data name="HowToOpen" xml:space="preserve"><value>Open this screen</value></data>
+  <data name="HowToShow" xml:space="preserve"><value>Show me on the screen</value></data>
+  <data name="HowToPractice" xml:space="preserve"><value>Practice</value></data>
+  <data name="HowToWeighingTitle" xml:space="preserve"><value>Weigh a product</value></data>
+  <data name="HowToWeighingStep1" xml:space="preserve"><value>Touch the product.</value></data>
+  <data name="HowToWeighingStep2" xml:space="preserve"><value>Put it on the scale and wait.</value></data>
+  <data name="HowToWeighingStep3" xml:space="preserve"><value>Press Save weighing.</value></data>
+  <data name="HowToRecordsTitle" xml:space="preserve"><value>Look at records</value></data>
+  <data name="HowToRecordsStep1" xml:space="preserve"><value>Open Records.</value></data>
+  <data name="HowToRecordsStep2" xml:space="preserve"><value>Pick the date.</value></data>
+  <data name="HowToRecordsStep3" xml:space="preserve"><value>Press Export to Excel.</value></data>
+  <data name="HowToRecordsStep4" xml:space="preserve"><value>Cancel a wrong record.</value></data>
+  <data name="HowToProductsTitle" xml:space="preserve"><value>Add a product</value></data>
+  <data name="HowToProductsStep1" xml:space="preserve"><value>Open Products.</value></data>
+  <data name="HowToProductsStep2" xml:space="preserve"><value>Press Add product.</value></data>
+  <data name="HowToProductsStep3" xml:space="preserve"><value>Type the product name and PLU.</value></data>
+  <data name="HowToProductsStep4" xml:space="preserve"><value>Press Save.</value></data>
+  <data name="HowToScaleTitle" xml:space="preserve"><value>Connect a scale</value></data>
+  <data name="HowToScaleStep1" xml:space="preserve"><value>Open Settings, then Devices.</value></data>
+  <data name="HowToScaleStep2" xml:space="preserve"><value>Press Add scale and pick yours.</value></data>
+  <data name="HowToScaleStep3" xml:space="preserve"><value>Put something on it. Does the number change?</value></data>
+  <data name="HowToScaleStep4" xml:space="preserve"><value>Press This is the right scale.</value></data>
+  <data name="HowToLicenseTitle" xml:space="preserve"><value>Load a license</value></data>
+  <data name="HowToLicenseStep1" xml:space="preserve"><value>Open Settings, then Modules and license.</value></data>
+  <data name="HowToLicenseStep2" xml:space="preserve"><value>Press Upload license file and pick the file.</value></data>
+  <data name="HowToLicenseStep3" xml:space="preserve"><value>Check the modules turned on.</value></data>
+  <data name="HowToProblemsTitle" xml:space="preserve"><value>If something is wrong</value></data>
+  <data name="HowToProblemsStep1" xml:space="preserve"><value>No number on screen.</value></data>
+  <data name="HowToProblemsFix1" xml:space="preserve"><value>Check the cable.</value></data>
+  <data name="HowToProblemsStep2" xml:space="preserve"><value>Save is off.</value></data>
+  <data name="HowToProblemsFix2" xml:space="preserve"><value>Wait, the scale is moving.</value></data>
+  <data name="HowToProblemsStep3" xml:space="preserve"><value>There is no product.</value></data>
+  <data name="HowToProblemsFix3" xml:space="preserve"><value>Add it in Products.</value></data>
 </root>

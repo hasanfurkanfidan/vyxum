@@ -16,6 +16,10 @@
   <data name="Language" xml:space="preserve"><value>Dil</value></data>
   <data name="Turkish" xml:space="preserve"><value>Türkçe</value></data>
   <data name="English" xml:space="preserve"><value>English</value></data>
+  <data name="Appearance" xml:space="preserve"><value>Görünüm</value></data>
+  <data name="Light" xml:space="preserve"><value>Açık</value></data>
+  <data name="Dark" xml:space="preserve"><value>Koyu</value></data>
+  <data name="LargeTouch" xml:space="preserve"><value>Büyük dokunmatik</value></data>
   <data name="Save" xml:space="preserve"><value>Kaydet</value></data>
   <data name="Cancel" xml:space="preserve"><value>Vazgeç</value></data>
   <data name="Search" xml:space="preserve"><value>Ara</value></data>
@@ -40,4 +44,39 @@
   <data name="ProLocked" xml:space="preserve"><value>Kilitli</value></data>
   <data name="PreviewRequestTrial" xml:space="preserve"><value>Deneme lisansı iste</value></data>
   <data name="PreviewLicenseNote" xml:space="preserve"><value>Lisans olmadan kullanılamaz.</value></data>
+  <data name="HowTo" xml:space="preserve"><value>Nasıl kullanılır</value></data>
+  <data name="HowToIntro" xml:space="preserve"><value>Bir konuya dokunun, adımları görün.</value></data>
+  <data name="HowToOpen" xml:space="preserve"><value>Bu ekranı aç</value></data>
+  <data name="HowToShow" xml:space="preserve"><value>Ekranda göster</value></data>
+  <data name="HowToPractice" xml:space="preserve"><value>Alıştırma yap</value></data>
+  <data name="HowToWeighingTitle" xml:space="preserve"><value>Ürün tartmak</value></data>
+  <data name="HowToWeighingStep1" xml:space="preserve"><value>Ürüne dokunun.</value></data>
+  <data name="HowToWeighingStep2" xml:space="preserve"><value>Teraziye koyun, durmasını bekleyin.</value></data>
+  <data name="HowToWeighingStep3" xml:space="preserve"><value>Tartımı kaydet'e basın.</value></data>
+  <data name="HowToRecordsTitle" xml:space="preserve"><value>Kayıtlara bakmak</value></data>
+  <data name="HowToRecordsStep1" xml:space="preserve"><value>Kayıtlar'ı açın.</value></data>
+  <data name="HowToRecordsStep2" xml:space="preserve"><value>Tarihi seçin.</value></data>
+  <data name="HowToRecordsStep3" xml:space="preserve"><value>Excel'e aktar'a basın.</value></data>
+  <data name="HowToRecordsStep4" xml:space="preserve"><value>Yanlış kaydı iptal edin.</value></data>
+  <data name="HowToProductsTitle" xml:space="preserve"><value>Ürün eklemek</value></data>
+  <data name="HowToProductsStep1" xml:space="preserve"><value>Ürünler'i açın.</value></data>
+  <data name="HowToProductsStep2" xml:space="preserve"><value>Ürün ekle'ye basın.</value></data>
+  <data name="HowToProductsStep3" xml:space="preserve"><value>Ürün adını ve PLU'yu yazın.</value></data>
+  <data name="HowToProductsStep4" xml:space="preserve"><value>Kaydet'e basın.</value></data>
+  <data name="HowToScaleTitle" xml:space="preserve"><value>Terazi bağlamak</value></data>
+  <data name="HowToScaleStep1" xml:space="preserve"><value>Ayarlar'dan Cihazlar'ı açın.</value></data>
+  <data name="HowToScaleStep2" xml:space="preserve"><value>Terazi ekle'ye basın, terazinizi seçin.</value></data>
+  <data name="HowToScaleStep3" xml:space="preserve"><value>Teraziye bir şey koyun; sayı değişiyor mu?</value></data>
+  <data name="HowToScaleStep4" xml:space="preserve"><value>Bu terazi doğru'ya basın.</value></data>
+  <data name="HowToLicenseTitle" xml:space="preserve"><value>Lisans yüklemek</value></data>
+  <data name="HowToLicenseStep1" xml:space="preserve"><value>Ayarlar'dan Modüller ve lisans'ı açın.</value></data>
+  <data name="HowToLicenseStep2" xml:space="preserve"><value>Lisans dosyası yükle'ye basın, dosyayı seçin.</value></data>
+  <data name="HowToLicenseStep3" xml:space="preserve"><value>Açılan modülleri kontrol edin.</value></data>
+  <data name="HowToProblemsTitle" xml:space="preserve"><value>Bir sorun olursa</value></data>
+  <data name="HowToProblemsStep1" xml:space="preserve"><value>Ekranda sayı yok.</value></data>
+  <data name="HowToProblemsFix1" xml:space="preserve"><value>Kabloyu kontrol edin.</value></data>
+  <data name="HowToProblemsStep2" xml:space="preserve"><value>Kaydet kapalı.</value></data>
+  <data name="HowToProblemsFix2" xml:space="preserve"><value>Bekleyin, terazi oynuyor.</value></data>
+  <data name="HowToProblemsStep3" xml:space="preserve"><value>Ürün yok.</value></data>
+  <data name="HowToProblemsFix3" xml:space="preserve"><value>Ürünler'den ekleyin.</value></data>
 </root>

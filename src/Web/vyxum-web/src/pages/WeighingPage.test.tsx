@@ -207,6 +207,7 @@ async function expectNet(text: string) {
 
 beforeEach(() => {
   FakeEventSource.instances = [];
+  vi.mocked(playTone).mockClear();
   vi.stubGlobal('EventSource', FakeEventSource);
   window.localStorage.clear();
 });
@@ -356,8 +357,12 @@ describe('weighing screen', () => {
     expect(await screen.findByText('Bağlantı koptu, yeniden deneniyor…')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tartımı kaydet' })).toBeDisabled();
     expect(screen.queryByText('000142 kaydedildi')).not.toBeInTheDocument();
+    // The retry notice has no tone; only the final outcome plays one.
+    expect(playTone).not.toHaveBeenCalledWith('stop');
 
     expect(await screen.findByText('000142 kaydedildi', undefined, { timeout: 4000 })).toBeInTheDocument();
+    expect(playTone).toHaveBeenCalledWith('ok');
+    expect(playTone).not.toHaveBeenCalledWith('stop');
     const bodies = postBodies(fetchMock, '/api/weighing/records');
     expect(bodies).toHaveLength(3);
     const ids = new Set(bodies.map((b) => b.requestId));

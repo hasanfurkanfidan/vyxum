@@ -63,7 +63,7 @@ export const sdk = {
   GuideButton,
   PracticeBanner,
   useGuide,
-  /** Operator tones 'ok', 'stop' and 'done' with the station's sound setting (version 5). */
+  /** Operator tones 'ok', 'stop' and 'done' with the station's sound setting (version 6). */
   playTone,
   /** Address of the settings page where the user loads a license file. */
   licenseSettingsPath: routes.settingsLicense,
