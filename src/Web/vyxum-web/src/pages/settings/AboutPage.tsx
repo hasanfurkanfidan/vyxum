@@ -102,10 +102,6 @@ export function AboutPage() {
       <BackupsSection />
       <SupportBundleSection />
       <UpdateSection />
-      <section className="section" aria-label={t('setup.UpdateTitle')}>
-        <h2 className="devices__section-title">{t('setup.UpdateTitle')}</h2>
-        <p className="about__note">{t('setup.UpdateNote')}</p>
-      </section>
     </div>
   );
 }

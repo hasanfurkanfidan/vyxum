@@ -42,7 +42,14 @@ export function UpdateSection() {
     return () => controller.abort();
   }, [load]);
 
-  if (!status) return null;
+  if (!status) {
+    return (
+      <section className="section update" aria-label={t('update.Title')}>
+        <h2 className="devices__section-title">{t('update.Title')}</h2>
+        <p className="about__note muted">{t('setup.UpdateNote')}</p>
+      </section>
+    );
+  }
 
   const choose = async (file: File | undefined) => {
     if (!file) return;
@@ -144,6 +151,7 @@ export function UpdateSection() {
           {t(errorKey)}
         </p>
       ) : null}
+      <p className="about__note muted">{t('setup.UpdateNote')}</p>
       {confirming && staged ? <ConfirmDialog version={staged.version} busy={busy} onConfirm={() => void install()} onClose={() => setConfirming(false)} /> : null}
     </section>
   );
