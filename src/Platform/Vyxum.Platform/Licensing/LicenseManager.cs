@@ -132,6 +132,9 @@ public sealed partial class LicenseManager : ILicenseState
     public int? GraceDaysLeft => GetSnapshot().Evaluation?.GraceDaysLeft;
 
     /// <inheritdoc />
+    public int? DaysUntilEnd => GetSnapshot().Evaluation?.DaysUntilEnd;
+
+    /// <inheritdoc />
     public int StationLimit => GetSnapshot().StationLimit;
 
     /// <inheritdoc />

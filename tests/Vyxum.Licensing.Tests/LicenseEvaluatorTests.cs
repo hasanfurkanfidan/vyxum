@@ -57,6 +57,20 @@ public class LicenseEvaluatorTests
     }
 
     [Fact]
+    public void Days_until_end_counts_today_and_is_null_outside_the_valid_period()
+    {
+        var payload = TestLicenses.Subscription(From, Until, 30);
+        Evaluate(payload, Local(Until.AddDays(-29))).DaysUntilEnd.ShouldBe(30);
+        Evaluate(payload, Local(Until.AddDays(-1))).DaysUntilEnd.ShouldBe(2);
+        Evaluate(payload, Local(Until, 23, 59, 59)).DaysUntilEnd.ShouldBe(1);
+        Evaluate(payload, Local(Until.AddDays(1))).DaysUntilEnd.ShouldBeNull();
+        Evaluate(payload, Local(Until.AddDays(31))).DaysUntilEnd.ShouldBeNull();
+        Evaluate(payload, Local(From.AddDays(-1))).DaysUntilEnd.ShouldBeNull();
+        // A clock turned back does not lengthen the license.
+        Evaluate(payload, Local(Until.AddDays(-10)), lastSeen: Local(Until.AddDays(-2))).DaysUntilEnd.ShouldBe(3);
+    }
+
+    [Fact]
     public void Grace_of_30_days_named_boundaries()
     {
         var payload = TestLicenses.Subscription(From, Until, graceDays: 30);

@@ -43,6 +43,9 @@ public sealed class LicenseEvaluation
         EffectiveDate = effectiveDate;
         GraceEndsOn = graceEndsOn;
         GraceDaysLeft = status == LicenseStatus.Grace ? graceEndsOn!.Value.DayNumber - effectiveDate.DayNumber + 1 : null;
+        DaysUntilEnd = status == LicenseStatus.Valid && license.Payload.ValidUntil is { } until
+            ? until.DayNumber - effectiveDate.DayNumber + 1
+            : null;
     }
 
     /// <summary>The evaluated license.</summary>
@@ -68,6 +71,13 @@ public sealed class LicenseEvaluation
     /// <see cref="LicensePayload.GraceDays"/>, the last grace day gives 1. <see langword="null"/> in other states.
     /// </summary>
     public int? GraceDaysLeft { get; }
+
+    /// <summary>
+    /// During <see cref="LicenseStatus.Valid"/> with an end date: the days until the license ends, counting today. On
+    /// <see cref="LicensePayload.ValidUntil"/> itself it is 1. <see langword="null"/> for a perpetual license and in
+    /// other states.
+    /// </summary>
+    public int? DaysUntilEnd { get; }
 
     /// <summary>What module <paramref name="moduleId"/> (its manifest id, compared ordinally) may do.</summary>
     public ModuleLicenseStatus IsModuleLicensed(string moduleId)
