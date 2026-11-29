@@ -154,3 +154,75 @@
 .product-card__saved:empty {
   display: none;
 }
+
+/* Excel import panel */
+.product-import {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.product-import__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.product-import__title {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.product-import__intro {
+  color: var(--color-ink-muted);
+}
+
+.product-import__update {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.product-import__counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+
+.product-import__count dt {
+  font-size: var(--text-label);
+  color: var(--color-ink-muted);
+}
+
+.product-import__count dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 20px;
+}
+
+.product-import__rows {
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.product-import__errors {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: var(--text-label);
+  color: var(--color-warning-text);
+}
+
+.product-import__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  border-top: var(--rule-row);
+  padding-top: 16px;
+}
+
+.product-import__actions .button {
+  min-height: 46px;
+}
