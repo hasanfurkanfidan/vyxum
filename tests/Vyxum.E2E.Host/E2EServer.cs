@@ -28,6 +28,7 @@ public static class E2EServer
     public const string ControlPrefix = "/e2e";
 
     private const string KeyId = "e2e-run";
+    private const string UpdateKeyId = "e2e-update";
 
     /// <summary>
     /// Starts the server and runs until Ctrl+C, SIGTERM or the end of standard input.
@@ -55,6 +56,12 @@ public static class E2EServer
             TrustedKeys.PublicKeys.Append(KeyValuePair.Create(KeyId, Convert.ToBase64String(key.ExportSubjectPublicKeyInfo()))));
         var signer = new LicenseSigner(key, KeyId);
 
+        // Update packages: a separate key, trusted for updates only. The launcher is a fake that only counts, so the
+        // e2e host never starts a setup. This test-key mechanism exists only in this host, never in a release build.
+        using var updateKey = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        var updateRing = new UpdateKeyRing([KeyValuePair.Create(UpdateKeyId, updateKey.ExportSubjectPublicKeyInfo())]);
+        var launcher = new FakeUpdateLauncher();
+
         // WebApplicationFactory looks for the content root next to a solution file; the paid modules repository has
         // another solution, so the folder is always given explicitly.
         Environment.SetEnvironmentVariable("ASPNETCORE_TEST_CONTENTROOT_VYXUM_HOST", contentRoot);
@@ -73,7 +80,9 @@ public static class E2EServer
             builder.ConfigureTestServices(services =>
             {
                 services.AddSingleton<ILicenseKeyRing>(keyRing);
-                services.AddSingleton<IStartupFilter>(new ControlEndpoints(signer, scale, scale2));
+                services.AddSingleton<IUpdateKeyRing>(updateRing);
+                services.AddSingleton<IUpdateLauncher>(launcher);
+                services.AddSingleton<IStartupFilter>(new ControlEndpoints(signer, scale, scale2, key, updateKey, launcher));
             });
         });
         factory.UseKestrel(kestrel => kestrel.Listen(IPAddress.Loopback, port));
@@ -127,15 +136,70 @@ public static class E2EServer
     }
 
     /// <summary>Adds the test-only endpoints in front of the host's own pipeline.</summary>
-    private sealed class ControlEndpoints(LicenseSigner signer, FakeScale scale, FakeScale scale2) : IStartupFilter
+    private sealed class ControlEndpoints(LicenseSigner signer, FakeScale scale, FakeScale scale2, ECDsa licenseKey, ECDsa updateKey, FakeUpdateLauncher launcher) : IStartupFilter
     {
         public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
         {
+            app.Map(ControlPrefix + "/update", branch => branch.Run(context => WriteUpdateAsync(context, licenseKey, updateKey, launcher)));
             app.Map(ControlPrefix + "/license", branch => branch.Run(context => WriteLicenseAsync(context, signer)));
             app.Map(ControlPrefix + "/scale2", branch => branch.Run(scale2.HandleAsync));
             app.Map(ControlPrefix + "/scale", branch => branch.Run(scale.HandleAsync));
             next(app);
         };
+    }
+
+    /// <summary>
+    /// <c>GET /e2e/update?kind=good</c> returns a <c>.vxupdate</c> with a dummy setup, signed with the e2e update key. Kinds: <c>good</c>
+    /// (version 99.0.0), <c>older</c> (0.0.1), <c>tampered</c> (the setup file was changed after signing), <c>license-key</c>
+    /// (signed with the license key, which is not an update key). <c>GET /e2e/update?kind=launches</c> returns how many
+    /// times the fake launcher was asked to install.
+    /// </summary>
+    private static async Task WriteUpdateAsync(HttpContext context, ECDsa licenseKey, ECDsa updateKey, FakeUpdateLauncher launcher)
+    {
+        var kind = context.Request.Query["kind"].ToString() is { Length: > 0 } k ? k : "good";
+        if (kind == "launches")
+        {
+            await context.Response.WriteAsync(launcher.Launches.ToString(CultureInfo.InvariantCulture));
+            return;
+        }
+
+        var setup = Path.Combine(Path.GetTempPath(), "VyxumSetup-" + Guid.NewGuid().ToString("N")[..8] + ".exe");
+        await File.WriteAllBytesAsync(setup, System.Security.Cryptography.RandomNumberGenerator.GetBytes(200_000));
+        try
+        {
+            using var package = new MemoryStream();
+            var (version, signingKey, id) = kind switch
+            {
+                "older" => ("0.0.1", updateKey, UpdateKeyId),
+                "license-key" => ("99.0.0", licenseKey, KeyId),
+                _ => ("99.0.0", updateKey, UpdateKeyId),
+            };
+            UpdatePackage.Create(setup, version, null, id, signingKey, DateTimeOffset.UtcNow, package);
+            var bytes = package.ToArray();
+            if (kind == "tampered")
+                bytes[bytes.Length / 2] ^= 0xFF;
+            context.Response.ContentType = "application/octet-stream";
+            await context.Response.Body.WriteAsync(bytes);
+        }
+        finally
+        {
+            File.Delete(setup);
+        }
+    }
+
+    private sealed class FakeUpdateLauncher : IUpdateLauncher
+    {
+        private int _launches;
+
+        public int Launches => _launches;
+
+        public bool IsSupported => true;
+
+        public Task LaunchAsync(UpdateLaunchRequest request, CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref _launches);
+            return Task.CompletedTask;
+        }
     }
 
     /// <summary>

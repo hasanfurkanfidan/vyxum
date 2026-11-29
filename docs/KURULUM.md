@@ -88,7 +88,18 @@ SQL Server veritabanı kullanıyorsanız Vyxum SQL Server'ın kendi yedeklemesin
 
 ## 6. Güncelleme
 
-Vyxum internetten güncellenmez. Güncellemek için yeni sürümün kurulum dosyasını kullanın:
+Vyxum internetten güncellenmez. İki yol vardır ve ikisinde de kayıtlarınız ve ayarlarınız korunur.
+
+**Vyxum'dan alınan dosyayla (Ayarlar > Hakkında > Güncelleme).** Vyxum'un kurulu olduğu bilgisayarda:
+
+1. Vyxum'dan aldığınız güncelleme dosyasını (`VyxumUpdate-<sürüm>.vxupdate`) seçin. Vyxum dosyanın gerçekten Vyxum tarafından hazırlandığını, değiştirilmediğini ve kurulu sürümden yeni olduğunu denetler. Denetimlerden birini geçemeyen dosya nedeniyle birlikte reddedilir. Eski bir sürüme dönmeye izin verilmez.
+2. Gösterilen sürüm, tarih ve boyutu kontrol edin, **Güncellemeyi kur**'a basın ve onaylayın. Vyxum birkaç dakika kapanır ve onu kullanan herkesin bağlantısı kesilir.
+3. Vyxum önce yedek alır (neden: "Güncelleme öncesi"). Yedek alınamazsa güncelleme başlamaz.
+4. Yeni sürüm kurulur ve başlatılır. Hakkında ekranı sonra "... sürümünden ... sürümüne güncellendi" der.
+
+Güncelleme kaydı `C:\ProgramData\Vyxum\logs\update-<tarih>.log` dosyasına yazılır ve destek paketine girer. Güncelleme düğmeleri yalnızca Vyxum'un kurulu olduğu bilgisayarda çalışır.
+
+**Kurulum dosyasıyla.** Güncelleme başlamazsa ya da bu özelliği getiren sürüm için bunu kullanın:
 
 1. Yeni `VyxumSetup-<sürüm>.exe` dosyasına çift tıklayın ve 2. bölümdeki adımları izleyin.
 2. Kurulum, yüklü sürümü bulur ve Vyxum hizmetlerini durdurur.

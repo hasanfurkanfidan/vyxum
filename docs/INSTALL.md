@@ -88,7 +88,18 @@ Optional settings in `vyxum.json` (you normally do not need them):
 
 ## 6. Update
 
-Vyxum is not updated from the internet. To update, use the setup file of the new version:
+Vyxum is not updated from the internet. There are two ways, and both keep your records and settings.
+
+**From Vyxum (Settings > About > Update).** On the computer where Vyxum is installed:
+
+1. Choose the update file (`VyxumUpdate-<version>.vxupdate`) that you received from Vyxum. Vyxum checks that it was really made by Vyxum, that it was not changed, and that it is newer than the installed version. A file that fails any check is refused with the reason. Going back to an older version is not allowed.
+2. Check the version, date and size shown, then press **Install update** and confirm. Vyxum closes for a few minutes and everyone using it is disconnected.
+3. Vyxum takes a backup first (reason "Before an update"). If the backup fails, the update does not start.
+4. The new version is installed and started. About then says "Updated from X to Y".
+
+The update log is written to `C:\ProgramData\Vyxum\logs\update-<date>.log` and is included in the support bundle. The update buttons work only on the computer where Vyxum is installed.
+
+**By the setup file.** Use this if the update does not start, or for the version that adds this feature:
 
 1. Double-click the new `VyxumSetup-<version>.exe` and follow the steps of section 2.
 2. The installer finds the installed version and stops the Vyxum services.
