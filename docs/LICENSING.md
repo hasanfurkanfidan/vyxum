@@ -63,7 +63,8 @@ The **License** section of the **Modules and license** screen shows the status o
 1. **When the period ends, a 30-day grace period starts.** Paid modules keep working during this time. A strip at the top of the screen shows: "License expired; paid modules keep working for N more days." The **License settings** link next to it takes you to the license screen.
 2. **When the grace period ends, paid modules become read-only.** The strip then reads "License term ended; paid modules are read-only." You cannot add new records or make changes in the paid modules.
 3. **Your data is never deleted.** Existing records, products and settings stay as they are.
-4. **Weighing, Products and Records always work.** They keep working even after the license has expired.
+4. **Weighing, Products and Records always work.** They keep working even after the license has expired. The one exception is an installation with the paid **Users** module: see below.
+5. **Users module: when its license ends, only administrators can sign in.** Sign-in stays in force, but until a new license is loaded only people with the Administrator role can sign in, so weighing stops. From 30 days before the end date and throughout the grace period, the sign-in screen and the people screen warn about this. An administrator can always sign in and load a new license under **Settings → Modules and license**; everyone can sign in again straight away.
 
 When you load a new license file, the paid modules open again straight away.
 

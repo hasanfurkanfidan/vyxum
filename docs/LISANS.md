@@ -63,7 +63,8 @@ Lisans dosyanız yoksa **Ücretsiz devam et** seçeneğini bırakıp devam edebi
 1. **Süre bittiğinde 30 gün ek süre başlar.** Bu sürede ücretli modüller çalışmaya devam eder. Ekranın üstünde "Lisans süresi doldu; ücretli modüller N gün daha çalışır." uyarısı görünür. Uyarının yanındaki **Lisans ayarları** bağlantısıyla lisans ekranına gidebilirsiniz.
 2. **Ek süre bitince ücretli modüller salt okunur olur.** Uyarı "Lisans süresi bitti; ücretli modüller salt okunur." yazısına döner. Ücretli modüllerde yeni kayıt ya da değişiklik yapılamaz.
 3. **Verileriniz hiçbir zaman silinmez.** Mevcut kayıtlar, ürünler ve ayarlar olduğu gibi kalır.
-4. **Tartım, Ürünler ve Kayıtlar her zaman çalışır.** Süre dolsa da bu kısımlar kullanılabilir.
+4. **Tartım, Ürünler ve Kayıtlar her zaman çalışır.** Süre dolsa da bu kısımlar kullanılabilir. Tek istisna, ücretli **Kullanıcılar** modülünün kurulu olduğu durumdur: aşağıya bakın.
+5. **Kullanıcılar modülü: lisansı bitince yalnızca yönetici girebilir.** Giriş zorunlu kalır, ama yeni lisans yüklenene kadar yalnızca Yönetici rolündeki kişiler girebilir; bu yüzden tartım durur. Bitiş tarihinden 30 gün önce başlayarak ve ek süre boyunca giriş ekranı ve kişiler ekranı bunu önceden bildirir. Yönetici her zaman girip **Ayarlar → Modüller ve lisans** ekranından yeni lisansı yükleyebilir; yüklenir yüklenmez herkes yeniden girebilir.
 
 Yeni bir lisans dosyası yüklediğinizde ücretli modüller hemen yeniden açılır.
 
