@@ -20,10 +20,15 @@ test('Products: add a card, refuse a duplicate PLU, find by PLU', async ({ page,
     await page.getByLabel(t('products.UnitCostPerKg'), { exact: true }).fill('95');
     await page.getByLabel(t('products.SaleUnit'), { exact: true }).selectOption('Piece');
     await expect(page.getByText(t('products.SaleUnitHint'))).toBeVisible();
+    await page.getByLabel(t('products.Barcode'), { exact: true }).fill('8690000030017');
+    await page.getByLabel(t('products.LotTracking'), { exact: true }).check();
     await shot('yeni-urun-formu');
     await page.getByRole('button', { name: exact(t('products.Save')) }).click();
     await expect(page.getByText(t('products.Saved'))).toBeVisible();
     await expect(page.getByText('Lor peyniri 250 g').first()).toBeVisible();
+    // What was saved comes back in the card.
+    await expect(page.getByLabel(t('products.Barcode'), { exact: true })).toHaveValue('8690000030017');
+    await expect(page.getByLabel(t('products.LotTracking'), { exact: true })).toBeChecked();
     await shot('yeni-urun-kaydedildi');
   });
 
@@ -42,5 +47,15 @@ test('Products: add a card, refuse a duplicate PLU, find by PLU', async ({ page,
     await expect(page.getByText('Lor peyniri 250 g').first()).toBeVisible();
     await expect(page.getByText('Kaşar 1 kg')).toHaveCount(0);
     await shot('plu-ile-arama');
+  });
+
+  await test.step('The saved barcode and lot tracking are there after a reload, and the barcode finds it', async () => {
+    await page.goto('/products');
+    await page.getByPlaceholder(t('products.SearchPlaceholder')).fill('8690000030017');
+    await expect(page.getByText('Kaşar 1 kg')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Lor peyniri 250 g' }).click();
+    await expect(page.getByLabel(t('products.Barcode'), { exact: true })).toHaveValue('8690000030017');
+    await expect(page.getByLabel(t('products.LotTracking'), { exact: true })).toBeChecked();
+    await shot('barkod-ile-arama');
   });
 });

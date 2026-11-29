@@ -23,6 +23,8 @@ function product(overrides: Partial<Product> = {}): Product {
     updatedAt: '2026-11-21T10:00:00Z',
     saleUnit: 'Kg',
     unitCost: null,
+    barcode: '8690000020011',
+    lotTracking: true,
     ...overrides,
   };
 }
@@ -127,6 +129,9 @@ describe('products screen', () => {
     expect(screen.getByLabelText('Hedef ağırlık (kg)')).toHaveValue('0,250');
     expect(screen.getByLabelText('Alt tolerans (kg)')).toHaveValue('0,005');
     expect(screen.getByLabelText('Üst tolerans (kg)')).toHaveValue('');
+    expect(screen.getByLabelText('Barkod')).toHaveValue('8690000020011');
+    expect(screen.getByLabelText('Parti takibi')).toBeChecked();
+    expect(screen.getByLabelText('Parti takibi')).toHaveAccessibleDescription('Bu ürün parti (lot) numarasıyla izlenir.');
 
     const name = screen.getByLabelText('Ürün adı');
     await user.clear(name);
@@ -138,7 +143,7 @@ describe('products screen', () => {
 
     expect(await screen.findByText('Kaydedildi')).toBeInTheDocument();
     const put = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT');
-    expect(bodyOf(put?.[1])).toMatchObject({ name: 'Antep Fıstığı', unitPrice: '800.5', packageTare: '0.012', shelfLifeDays: 180, targetWeight: '0.250', lowerTolerance: '0.005', upperTolerance: null });
+    expect(bodyOf(put?.[1])).toMatchObject({ name: 'Antep Fıstığı', unitPrice: '800.5', packageTare: '0.012', shelfLifeDays: 180, targetWeight: '0.250', lowerTolerance: '0.005', upperTolerance: null, barcode: '8690000020011', lotTracking: true });
     const row = (await screen.findByRole('button', { name: 'Antep Fıstığı' })).closest('tr');
     expect(row).toHaveClass('is-selected');
     expect(screen.getByLabelText('Birim fiyat (kg başına)')).toHaveValue('800.5'.replace('.', ','));
@@ -171,6 +176,8 @@ describe('products screen', () => {
     await user.type(screen.getByLabelText('Üst tolerans (kg)'), '0,01');
     await user.type(screen.getByLabelText('Birim maliyet (kg başına)'), '8,75');
     await user.selectOptions(screen.getByLabelText('Satış birimi'), 'adet');
+    await user.type(screen.getByLabelText('Barkod'), '8690000099999');
+    await user.click(screen.getByLabelText('Parti takibi'));
     expect(screen.getByText('Adetle satılan üründe hedef ağırlık bir adedin net ağırlığıdır.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Kaydet' }));
 
@@ -189,6 +196,8 @@ describe('products screen', () => {
       upperTolerance: '0.01',
       saleUnit: 'Piece',
       unitCost: '8.75',
+      barcode: '8690000099999',
+      lotTracking: true,
     });
     expect(await screen.findByText('Ürünler / 1 ürün')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ürünü pasifleştir' })).toBeInTheDocument();
@@ -200,7 +209,7 @@ describe('products screen', () => {
         'POST /api/products': () =>
           jsonResponse({
             title: 'Validation',
-            errors: { code: ['products.CodeTaken'], name: ['products.NameRequired'], unitPrice: ['products.InvalidNumber'] },
+            errors: { code: ['products.CodeTaken'], name: ['products.NameRequired'], unitPrice: ['products.InvalidNumber'], barcode: ['products.BarcodeTooLong'] },
           }, 400),
       }),
     });
@@ -216,6 +225,7 @@ describe('products screen', () => {
     expect(code).toBeInvalid();
     expect(screen.getByLabelText('Ürün adı')).toHaveAccessibleDescription('Ürün adı zorunludur.');
     expect(screen.getByLabelText('Birim fiyat (kg başına)')).toHaveAccessibleDescription('Geçerli bir sayı girin, örneğin 12.50.');
+    expect(screen.getByLabelText('Barkod')).toHaveAccessibleDescription('Barkod çok uzun (en çok 64 karakter).');
     expect(screen.queryByText('Kaydedildi')).not.toBeInTheDocument();
   });
 

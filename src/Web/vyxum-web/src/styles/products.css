@@ -47,6 +47,13 @@
   accent-color: var(--color-accent);
 }
 
+.product-card__check {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
 .products__scroll {
   overflow-x: auto;
 }

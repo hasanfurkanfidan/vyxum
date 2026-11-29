@@ -26,6 +26,8 @@ interface FormValues {
   upperTolerance: string;
   saleUnit: SaleUnit;
   unitCost: string;
+  barcode: string;
+  lotTracking: boolean;
 }
 
 type FieldErrors = Partial<Record<ProductField, readonly string[]>>;
@@ -43,6 +45,8 @@ const emptyValues: FormValues = {
   upperTolerance: '',
   saleUnit: 'Kg',
   unitCost: '',
+  barcode: '',
+  lotTracking: false,
 };
 
 export interface ProductCardProps {
@@ -67,6 +71,8 @@ function toValues(product: Product | null, culture: 'tr' | 'en'): FormValues {
     upperTolerance: toInputDecimal(product.upperTolerance, culture),
     saleUnit: product.saleUnit ?? 'Kg',
     unitCost: toInputDecimal(product.unitCost ?? null, culture),
+    barcode: product.barcode ?? '',
+    lotTracking: product.lotTracking ?? false,
   };
 }
 
@@ -122,7 +128,7 @@ export function ProductCard({ product: initial, onChanged }: ProductCardProps) {
     if (initial === null) nameRef.current?.focus();
   }, [initial]);
 
-  const set = (field: keyof FormValues, value: string) => {
+  const set = (field: keyof FormValues, value: string | boolean) => {
     setValues((current) => ({ ...current, [field]: value }));
     setSaved(false);
     setErrors((current) => (current[field] ? { ...current, [field]: undefined } : current));
@@ -176,6 +182,8 @@ export function ProductCard({ product: initial, onChanged }: ProductCardProps) {
       upperTolerance: optionalDecimal(values.upperTolerance),
       saleUnit: values.saleUnit,
       unitCost: optionalDecimal(values.unitCost),
+      barcode: values.barcode,
+      lotTracking: values.lotTracking,
     };
 
     setBusy(true);
@@ -252,6 +260,28 @@ export function ProductCard({ product: initial, onChanged }: ProductCardProps) {
                 type="text"
                 value={values.barcodePrefix}
                 onChange={(event) => set('barcodePrefix', event.target.value)}
+              />
+            )}
+          </Field>
+          <Field id={fieldId('barcode')} label={t('products.Barcode')} errors={errors.barcode}>
+            {(a) => (
+              <input
+                {...a}
+                className="input input--mono"
+                type="text"
+                value={values.barcode}
+                onChange={(event) => set('barcode', event.target.value)}
+              />
+            )}
+          </Field>
+          <Field id={fieldId('lotTracking')} label={t('products.LotTracking')} hint={t('products.LotTrackingHint')} errors={errors.lotTracking}>
+            {(a) => (
+              <input
+                {...a}
+                className="product-card__check"
+                type="checkbox"
+                checked={values.lotTracking}
+                onChange={(event) => set('lotTracking', event.target.checked)}
               />
             )}
           </Field>

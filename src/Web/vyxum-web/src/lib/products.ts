@@ -22,6 +22,10 @@ export interface Product {
   saleUnit: SaleUnit;
   /** Cost per kg, e.g. "412.50". */
   unitCost: string | null;
+  /** The product barcode (not the weight-embedded prefix). */
+  barcode: string | null;
+  /** Whether the product is managed by lot (batch) numbers. */
+  lotTracking: boolean;
 }
 
 export type SaleUnit = 'Kg' | 'Piece';
@@ -39,10 +43,12 @@ export interface ProductInput {
   upperTolerance: string | null;
   saleUnit: SaleUnit;
   unitCost: string | null;
+  barcode: string | null;
+  lotTracking: boolean;
 }
 
 /** Fields of the product card that the API validates. */
-export const productFields = ['code', 'name', 'unitPrice', 'packageTare', 'shelfLifeDays', 'barcodePrefix', 'ingredients', 'targetWeight', 'lowerTolerance', 'upperTolerance', 'saleUnit', 'unitCost'] as const;
+export const productFields = ['code', 'name', 'unitPrice', 'packageTare', 'shelfLifeDays', 'barcodePrefix', 'ingredients', 'targetWeight', 'lowerTolerance', 'upperTolerance', 'saleUnit', 'unitCost', 'barcode', 'lotTracking'] as const;
 export type ProductField = (typeof productFields)[number];
 
 export function listProducts(search: string, includeInactive: boolean, options?: RequestOptions): Promise<Product[]> {
