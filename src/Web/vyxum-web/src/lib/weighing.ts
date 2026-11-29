@@ -64,6 +64,8 @@ export interface WeighingProduct {
   lowerTolerance: string | null;
   /** Allowed amount above the target in kg. */
   upperTolerance: string | null;
+  /** A record of this product needs a lot. */
+  lotTracking?: boolean;
 }
 
 export interface WeighingRecord {

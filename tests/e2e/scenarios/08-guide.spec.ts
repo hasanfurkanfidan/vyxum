@@ -92,6 +92,8 @@ test.describe('Guide and practice', () => {
     // 4. A real record counts for the station.
     const before = await recordCount(request, station);
     expect((await progress(request, station)).completed).toBe(0);
+    // The product is tracked by lot, so the record needs one.
+    await page.getByLabel(t('weighing.Lot'), { exact: true }).fill('P-2026-002');
     await page.getByRole('button', { name: exact(t('weighing.SaveRecord')) }).click();
     await expect(page.getByRole('region', { name: t('weighing.RecentRecords') })).toContainText(/252/);
     await expect.poll(async () => (await progress(request, station)).completed).toBe(1);

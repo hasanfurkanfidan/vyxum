@@ -1000,7 +1000,7 @@ public class WeighingApiTests
             "Zero", "ProductSearch", "NoProduct", "Lot", "RecentRecords", "AllRecords", "Saved", "Cancelled", "CancelRecord", "CancelReason",
             "CancelConfirm", "Date", "Time", "RecordNo", "Plu", "Product", "Operator", "Status", "AllProducts", "ExportExcel", "ValidSummary",
             "CancelledNotInTotals", "Device", "SelectDevice", "Saving", "SaveFailed", "Retrying", "ZeroDone", "ZeroNotSupported",
-            "ZeroRejected", "ZeroUnavailable", "LotRequired", "Total", "TargetWeight", "LowerTolerance", "UpperTolerance",
+            "ZeroRejected", "ZeroUnavailable", "LotRequired", "LotRequiredHint", "Total", "TargetWeight", "LowerTolerance", "UpperTolerance",
         ]))
         {
             WeighingStrings.Get(key, english).ShouldNotBeNullOrWhiteSpace(key);
