@@ -9,7 +9,11 @@ const outputRoot = process.env.VYXUM_E2E_OUT ?? 'results';
 const browser = process.env.VYXUM_E2E_BROWSER ?? (process.platform === 'win32' ? 'msedge' : 'chromium');
 const channel = browser === 'chromium' ? {} : { channel: browser };
 
-const desktop = { ...devices['Desktop Chrome'], ...channel, viewport: { width: 1366, height: 860 } };
+// VYXUM_E2E_CHROMIUM_PATH points at an already installed Chromium (for machines that cannot download one).
+const executablePath = process.env.VYXUM_E2E_CHROMIUM_PATH;
+const launch = executablePath ? { launchOptions: { executablePath } } : {};
+
+const desktop = { ...devices['Desktop Chrome'], ...channel, ...launch, viewport: { width: 1366, height: 860 } };
 
 /**
  * One server for the whole run, so scenarios run one after another in this order:

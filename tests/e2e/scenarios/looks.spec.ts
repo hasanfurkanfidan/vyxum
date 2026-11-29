@@ -11,6 +11,7 @@ const screens = [
   { path: '/records', name: 'kayitlar', heading: 'weighing.RecordsTitle' },
   { path: '/products', name: 'urunler', heading: 'products.Title' },
   { path: '/settings/devices', name: 'cihazlar', heading: 'devices.Title' },
+  { path: '/settings/guide', name: 'rehber', heading: 'guide.SettingsTitle' },
   { path: '/settings/license', name: 'lisans', heading: 'license.Title' },
   { path: '/settings/about', name: 'hakkinda', heading: 'setup.AboutTitle' },
   { path: '/glossary', name: 'sozluk', heading: 'glossary.Title' },
