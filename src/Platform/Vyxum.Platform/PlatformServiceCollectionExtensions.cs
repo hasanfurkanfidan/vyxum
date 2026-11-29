@@ -119,6 +119,11 @@ public static class PlatformServiceCollectionExtensions
         services.AddUiStrings(GlossaryStrings.KeyPrefix, GlossaryStrings.ResourceManager);
         services.AddSingleton(new GlossaryCatalog(GlossaryStrings.Terms, [CultureInfo.GetCultureInfo("en"), CultureInfo.GetCultureInfo("tr")]));
         services.AddScoped<IPlatformSettings, PlatformSettings>();
+
+        // Guide and practice (/api/guide): free. A users module may replace IGuideProgress to key the state by person.
+        services.AddUiStrings(GuideStrings.KeyPrefix, GuideStrings.ResourceManager);
+        services.AddScoped<GuideSettingsStore>();
+        services.TryAddScoped<IGuideProgress, StationGuideProgress>();
         services.AddSingleton(new VyxumSettingsFile(Path.Combine(dataDirectory, VyxumSettingsFile.FileName)));
         services.AddSingleton(provider => new SetupState(
             dataDirectory,

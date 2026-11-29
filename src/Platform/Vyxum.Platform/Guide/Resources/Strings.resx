@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ShowMe" xml:space="preserve"><value>Show me</value></data>
+  <data name="Hide" xml:space="preserve"><value>Hide</value></data>
+  <data name="Practice" xml:space="preserve"><value>Practice</value></data>
+  <data name="PracticeTitle" xml:space="preserve"><value>PRACTICE</value></data>
+  <data name="PracticeNote" xml:space="preserve"><value>Nothing is recorded. No label is printed.</value></data>
+  <data name="EndPractice" xml:space="preserve"><value>End practice</value></data>
+  <data name="StepProduct" xml:space="preserve"><value>Tap the product</value></data>
+  <data name="StepPlace" xml:space="preserve"><value>Put it on the scale</value></data>
+  <data name="StepPlaceHint" xml:space="preserve"><value>Stop when it turns green</value></data>
+  <data name="StepSave" xml:space="preserve"><value>Press Save</value></data>
+  <data name="StepPracticeScale" xml:space="preserve"><value>Tap here to add weight</value></data>
+  <data name="StepPracticeScaleHint" xml:space="preserve"><value>These keys replace the product</value></data>
+  <data name="Ready" xml:space="preserve"><value>You are ready!</value></data>
+  <data name="ReadyHint" xml:space="preserve"><value>The guide is now off. If you get stuck, press here.</value></data>
+  <data name="Stuck" xml:space="preserve"><value>Stuck?</value></data>
+  <data name="StuckHint" xml:space="preserve"><value>Press here and I will show the next key.</value></data>
+  <data name="PracticeScale" xml:space="preserve"><value>Practice scale</value></data>
+  <data name="PracticeScaleNote" xml:space="preserve"><value>No product needed. The keys change the weight on the scale.</value></data>
+  <data name="Empty" xml:space="preserve"><value>Empty</value></data>
+  <data name="PracticeSaved" xml:space="preserve"><value>Practice: not saved</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Guide and practice</value></data>
+  <data name="SettingsLead" xml:space="preserve"><value>Shows new operators the next key with an arrow, and offers practice that records nothing so they can try without fear.</value></data>
+  <data name="SectionGuide" xml:space="preserve"><value>Guide</value></data>
+  <data name="SectionPractice" xml:space="preserve"><value>Practice</value></data>
+  <data name="Enabled" xml:space="preserve"><value>Guide</value></data>
+  <data name="EnabledHint" xml:space="preserve"><value>Arrows open by themselves for a new operator's first jobs.</value></data>
+  <data name="FadeAfter" xml:space="preserve"><value>Turns off after</value></data>
+  <data name="FadeAfterHint" xml:space="preserve"><value>After a job is finished this many times without trouble, the guide turns off for that job. The first 2 jobs get full arrows, later ones only the frame.</value></data>
+  <data name="FadeAfterValue" xml:space="preserve"><value>{0} jobs</value></data>
+  <data name="StuckSeconds" xml:space="preserve"><value>Remind when stuck</value></data>
+  <data name="StuckSecondsHint" xml:space="preserve"><value>If a step waits this long, the Show me key draws attention. The guide does not open by itself.</value></data>
+  <data name="StuckSecondsOff" xml:space="preserve"><value>Off</value></data>
+  <data name="StuckSecondsValue" xml:space="preserve"><value>{0} seconds</value></data>
+  <data name="PracticeEnabled" xml:space="preserve"><value>Practice</value></data>
+  <data name="PracticeEnabledHint" xml:space="preserve"><value>Shown next to Show me on the weighing screen. Nothing is recorded.</value></data>
+  <data name="PracticeScaleEnabled" xml:space="preserve"><value>Practice scale</value></data>
+  <data name="PracticeScaleEnabledHint" xml:space="preserve"><value>Without a product, the weight is set with keys on the screen.</value></data>
+  <data name="Stations" xml:space="preserve"><value>Stations</value></data>
+  <data name="ResetStation" xml:space="preserve"><value>Turn the guide back on</value></data>
+  <data name="ResetStationHint" xml:space="preserve"><value>A new operator arrived. The guide starts again from the first job at this station.</value></data>
+  <data name="ResetDone" xml:space="preserve"><value>The guide is turned back on for this station.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Saved</value></data>
+  <data name="Save" xml:space="preserve"><value>Save</value></data>
+  <data name="FadeAfterInvalid" xml:space="preserve"><value>Choose 3, 5 or 10 jobs.</value></data>
+  <data name="StuckSecondsInvalid" xml:space="preserve"><value>Choose off, 10, 20 or 40 seconds.</value></data>
+  <data name="FlowInvalid" xml:space="preserve"><value>The flow name is not valid.</value></data>
+  <data name="StationInvalid" xml:space="preserve"><value>The station is not valid.</value></data>
+  <data name="BodyRequired" xml:space="preserve"><value>Settings are required.</value></data>
+  <data name="NotAllowed" xml:space="preserve"><value>You are not allowed to change the guide settings.</value></data>
+</root>

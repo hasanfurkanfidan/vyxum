@@ -74,6 +74,7 @@ app.MapVyxumSetup();
 app.MapVyxumLicense();
 app.MapVyxumModules();
 app.MapVyxumGlossary();
+app.MapVyxumGuide();
 
 // The built web UI. Client-side routes fall back to index.html; API, hub, health and module file paths never do.
 app.MapFallbackToFile("{*path:regex(^(?!api(/|$)|hubs(/|$)|health(/|$)|modules(/|$)).*$)}", "index.html");

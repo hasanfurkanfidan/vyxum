@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ShowMe" xml:space="preserve"><value>Göster</value></data>
+  <data name="Hide" xml:space="preserve"><value>Gizle</value></data>
+  <data name="Practice" xml:space="preserve"><value>Alıştırma</value></data>
+  <data name="PracticeTitle" xml:space="preserve"><value>ALIŞTIRMA</value></data>
+  <data name="PracticeNote" xml:space="preserve"><value>Kayıt oluşturulmaz. Etiket basılmaz.</value></data>
+  <data name="EndPractice" xml:space="preserve"><value>Alıştırmayı bitir</value></data>
+  <data name="StepProduct" xml:space="preserve"><value>Ürüne dokunun</value></data>
+  <data name="StepPlace" xml:space="preserve"><value>Teraziye koyun</value></data>
+  <data name="StepPlaceHint" xml:space="preserve"><value>Yeşil olunca durun</value></data>
+  <data name="StepSave" xml:space="preserve"><value>Kaydet'e basın</value></data>
+  <data name="StepPracticeScale" xml:space="preserve"><value>Buraya basarak koyun</value></data>
+  <data name="StepPracticeScaleHint" xml:space="preserve"><value>Ürün yerine bu tuşlar</value></data>
+  <data name="Ready" xml:space="preserve"><value>Hazırsınız!</value></data>
+  <data name="ReadyHint" xml:space="preserve"><value>Rehber kapandı. Takılırsanız buraya basın.</value></data>
+  <data name="Stuck" xml:space="preserve"><value>Takıldınız mı?</value></data>
+  <data name="StuckHint" xml:space="preserve"><value>Buraya basın, sıradaki tuşu göstereyim.</value></data>
+  <data name="PracticeScale" xml:space="preserve"><value>Alıştırma terazisi</value></data>
+  <data name="PracticeScaleNote" xml:space="preserve"><value>Ürün gerekmez. Tuşlar terazideki ağırlığı değiştirir.</value></data>
+  <data name="Empty" xml:space="preserve"><value>Boşalt</value></data>
+  <data name="PracticeSaved" xml:space="preserve"><value>Alıştırma: kaydedilmedi</value></data>
+  <data name="SettingsTitle" xml:space="preserve"><value>Rehber ve alıştırma</value></data>
+  <data name="SettingsLead" xml:space="preserve"><value>Yeni operatöre sıradaki tuşu okla gösterir; korkmadan denemesi için kayda geçmeyen alıştırma sunar.</value></data>
+  <data name="SectionGuide" xml:space="preserve"><value>Rehber</value></data>
+  <data name="SectionPractice" xml:space="preserve"><value>Alıştırma</value></data>
+  <data name="Enabled" xml:space="preserve"><value>Rehber</value></data>
+  <data name="EnabledHint" xml:space="preserve"><value>Yeni operatörün ilk işlerinde oklar kendiliğinden açılır.</value></data>
+  <data name="FadeAfter" xml:space="preserve"><value>Kendiliğinden kapanma</value></data>
+  <data name="FadeAfterHint" xml:space="preserve"><value>Bir iş rehberle bu kadar kez sorunsuz bitince o iş için rehber kapanır. İlk 2 iş tam, sonrakiler yalnız çerçeve.</value></data>
+  <data name="FadeAfterValue" xml:space="preserve"><value>{0} iş</value></data>
+  <data name="StuckSeconds" xml:space="preserve"><value>Takılınca hatırlat</value></data>
+  <data name="StuckSecondsHint" xml:space="preserve"><value>Bir adımda bu kadar beklenirse Göster tuşu dikkat çeker. Rehber kendiliğinden açılmaz.</value></data>
+  <data name="StuckSecondsOff" xml:space="preserve"><value>Kapalı</value></data>
+  <data name="StuckSecondsValue" xml:space="preserve"><value>{0} saniye</value></data>
+  <data name="PracticeEnabled" xml:space="preserve"><value>Alıştırma</value></data>
+  <data name="PracticeEnabledHint" xml:space="preserve"><value>Tartım ekranında Göster tuşunun yanında görünür. Kayda geçmez.</value></data>
+  <data name="PracticeScaleEnabled" xml:space="preserve"><value>Alıştırma terazisi</value></data>
+  <data name="PracticeScaleEnabledHint" xml:space="preserve"><value>Ürün yokken ağırlık ekrandaki tuşlarla verilir.</value></data>
+  <data name="Stations" xml:space="preserve"><value>İstasyonlar</value></data>
+  <data name="ResetStation" xml:space="preserve"><value>Rehberi yeniden aç</value></data>
+  <data name="ResetStationHint" xml:space="preserve"><value>Yeni operatör geldi. Bu istasyonda rehber yeniden ilk işten başlar.</value></data>
+  <data name="ResetDone" xml:space="preserve"><value>Rehber bu istasyonda yeniden açıldı.</value></data>
+  <data name="Saved" xml:space="preserve"><value>Kaydedildi</value></data>
+  <data name="Save" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="FadeAfterInvalid" xml:space="preserve"><value>3, 5 veya 10 iş seçin.</value></data>
+  <data name="StuckSecondsInvalid" xml:space="preserve"><value>Kapalı, 10, 20 veya 40 saniye seçin.</value></data>
+  <data name="FlowInvalid" xml:space="preserve"><value>Akış adı geçersiz.</value></data>
+  <data name="StationInvalid" xml:space="preserve"><value>İstasyon geçersiz.</value></data>
+  <data name="BodyRequired" xml:space="preserve"><value>Ayarlar gerekli.</value></data>
+  <data name="NotAllowed" xml:space="preserve"><value>Rehber ayarlarını değiştirme yetkiniz yok.</value></data>
+</root>

@@ -23,6 +23,12 @@ public static class PlatformSettingKeys
     /// extends a license; a newly issued license (new id) starts fresh.
     /// </summary>
     public const string LicenseLastSeenPrefix = "license.lastSeen.";
+
+    /// <summary>The guide and practice settings, one JSON object (<see cref="GuideSettings"/>). Missing means the defaults.</summary>
+    public const string GuideSettings = "guide.settings";
+
+    /// <summary>Prefix of the guide progress of one station (device id), followed by the station id; a JSON object with the state per flow.</summary>
+    public const string GuideStationPrefix = "guide.station.";
 }
 
 /// <summary>Platform-wide text settings stored in the database (<c>plt_Settings</c>). Scoped.</summary>
