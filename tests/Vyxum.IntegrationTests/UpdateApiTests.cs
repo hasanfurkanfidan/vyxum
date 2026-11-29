@@ -25,8 +25,32 @@ public sealed class UpdateApiTests : IDisposable
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
+    private readonly List<DatabaseBackups> _trackedBackups = [];
+
+    /// <summary>Remembers the backups of this test so the .bak files SQL Server wrote are deleted afterwards when the folder is reachable.</summary>
+    private void Track(WebApplicationFactory<Program> factory) => _trackedBackups.Add(factory.Services.GetRequiredService<DatabaseBackups>());
+
+    private void DeleteBackupFiles()
+    {
+        foreach (var backups in _trackedBackups)
+        {
+            try
+            {
+                foreach (var backup in backups.List())
+                {
+                    File.Delete(backup.Path);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+                // The SQL Server folder is on another computer or not ours to clean.
+            }
+        }
+    }
+
     public void Dispose()
     {
+        DeleteBackupFiles();
         _key.Dispose();
         SqliteConnection.ClearAllPools();
         try
@@ -113,6 +137,7 @@ public sealed class UpdateApiTests : IDisposable
     {
         await using var database = provider == DatabaseProvider.SqlServer ? Databases.CreateOrSkip(provider) : null;
         await using var factory = CreateFactory(database);
+        Track(factory);
         using var client = factory.CreateClient();
 
         var (_, status) = await SendAsync(client, HttpMethod.Get, "/api/update");

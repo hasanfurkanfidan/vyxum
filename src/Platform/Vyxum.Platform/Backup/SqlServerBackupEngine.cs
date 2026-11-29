@@ -61,10 +61,18 @@ internal sealed partial class SqlServerBackupEngine(
             var id = NewId(reason, localNow);
             var path = Combine(directory, id);
 
-            await using (var backup = Command(connection,
-                $"BACKUP DATABASE {Quote(database)} TO DISK = @path WITH COPY_ONLY, INIT, CHECKSUM;", path))
+            try
             {
+                await using var backup = Command(connection,
+                    $"BACKUP DATABASE {Quote(database)} TO DISK = @path WITH COPY_ONLY, INIT, CHECKSUM;", path);
                 await backup.ExecuteNonQueryAsync(cancellationToken);
+            }
+            catch (SqlException exception) when (exception.Errors.Cast<SqlError>().Any(e => e.Number is 3201 or 3202 or 3013 or 5 or 112))
+            {
+                var account = await TryServiceAccountAsync(connection, cancellationToken);
+                var hint = $" Folder: {directory}." + (account is null ? string.Empty : $" SQL Server service account: {account}.")
+                    + " Set Vyxum:Backup:SqlServerDirectory in vyxum.json to a folder this account can write.";
+                throw new BackupException("SqlServerPathNotWritable", $"SQL Server could not write the backup file: {exception.Message}{hint}", exception);
             }
 
             var header = await ReadHeaderAsync(connection, path, cancellationToken);
@@ -170,20 +178,127 @@ internal sealed partial class SqlServerBackupEngine(
         }
     }
 
-    private async Task<string> BackupDirectoryAsync(SqlConnection connection, CancellationToken cancellationToken)
+    /// <summary>The questions the folder search asks SQL Server (each one is a small query in <see cref="RunProbeAsync"/>).</summary>
+    internal enum FolderProbe
     {
-        var configured = options.CurrentValue.SqlServerDirectory?.Trim();
-        if (!string.IsNullOrEmpty(configured))
+        /// <summary><c>SERVERPROPERTY('InstanceDefaultBackupPath')</c>: NULL on LocalDB and on older or some Express installs.</summary>
+        DefaultBackupPath,
+
+        /// <summary><c>SERVERPROPERTY('InstanceDefaultDataPath')</c>.</summary>
+        DefaultDataPath,
+
+        /// <summary>The first data file of the database, seen from inside the database (<c>sys.database_files</c>, needs only the public role).</summary>
+        DatabaseFile,
+
+        /// <summary>The first data file of the database from <c>sys.master_files</c> (rows may be hidden without server-level rights).</summary>
+        MasterFile,
+
+        /// <summary>The SQL Server service account (<c>sys.dm_server_services</c>, needs VIEW SERVER STATE): only a hint for messages.</summary>
+        ServiceAccount,
+    }
+
+    /// <summary>Asks SQL Server one <see cref="FolderProbe"/> question; null when it has no answer. Tests replace it.</summary>
+    internal delegate Task<string?> ProbeQuery(FolderProbe probe, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The folder the SQL Server service writes backups to: the configured one; else the instance's default backup folder;
+    /// else its default data folder; else the folder of the database's own data file (the service account can surely write
+    /// there, and LocalDB reports no instance defaults). A probe that fails (for example a missing permission) or returns
+    /// nothing is skipped. The chosen folder and the reason are logged.
+    /// </summary>
+    /// <exception cref="BackupException">Nothing works: <c>SqlServerNoDirectory</c>.</exception>
+    internal static async Task<string> ResolveDirectoryAsync(string? configured, ProbeQuery query, ILogger logger, CancellationToken cancellationToken)
+    {
+        if (!string.IsNullOrWhiteSpace(configured))
         {
-            return configured;
+            LogFolderChosen(logger, configured.Trim(), "it is set in Vyxum:Backup:SqlServerDirectory");
+            return configured.Trim();
         }
 
+        foreach (var (probe, reason, isFile) in new[]
+        {
+            (FolderProbe.DefaultBackupPath, "SQL Server reports it as the instance default backup folder", false),
+            (FolderProbe.DefaultDataPath, "SQL Server reports no default backup folder, so the instance default data folder is used", false),
+            (FolderProbe.DatabaseFile, "SQL Server reports no default folders, so the folder of the database's data file is used", true),
+            (FolderProbe.MasterFile, "SQL Server reports no default folders, so the folder of the database's data file (master_files) is used", true),
+        })
+        {
+            string? value;
+            try
+            {
+                value = await query(probe, cancellationToken);
+            }
+            catch (SqlException exception)
+            {
+                LogProbeFailed(logger, probe.ToString(), exception);
+                continue;
+            }
+
+            var folder = isFile ? DirectoryOf(value) : value?.Trim();
+            if (!string.IsNullOrEmpty(folder))
+            {
+                LogFolderChosen(logger, folder, reason);
+                return folder;
+            }
+        }
+
+        throw new BackupException(
+            "SqlServerNoDirectory",
+            "SQL Server did not report a folder for backups (no default backup folder, default data folder or data file folder); set Vyxum:Backup:SqlServerDirectory to a folder the SQL Server service account can write.");
+    }
+
+    /// <summary>The folder part of a file path, with either separator; null for an empty or folder-less path.</summary>
+    internal static string? DirectoryOf(string? filePath)
+    {
+        if (string.IsNullOrWhiteSpace(filePath))
+        {
+            return null;
+        }
+
+        var cut = filePath.LastIndexOfAny(['\\', '/']);
+        return cut > 0 ? filePath[..cut] : null;
+    }
+
+    private Task<string> BackupDirectoryAsync(SqlConnection connection, CancellationToken cancellationToken) =>
+        ResolveDirectoryAsync(options.CurrentValue.SqlServerDirectory, (probe, ct) => RunProbeAsync(connection, probe, ct), logger, cancellationToken);
+
+    private async Task<string?> RunProbeAsync(SqlConnection connection, FolderProbe probe, CancellationToken cancellationToken)
+    {
         await using var command = connection.CreateCommand();
-        command.CommandText = "SELECT CAST(SERVERPROPERTY('InstanceDefaultBackupPath') AS nvarchar(512));";
-        var value = await command.ExecuteScalarAsync(cancellationToken);
-        return value is string { Length: > 0 } path
-            ? path
-            : throw new BackupException("SqlServerNoDirectory", "SQL Server did not report its default backup folder; set Vyxum:Backup:SqlServerDirectory.");
+        switch (probe)
+        {
+            case FolderProbe.DefaultBackupPath:
+                command.CommandText = "SELECT CAST(SERVERPROPERTY('InstanceDefaultBackupPath') AS nvarchar(512));";
+                break;
+            case FolderProbe.DefaultDataPath:
+                command.CommandText = "SELECT CAST(SERVERPROPERTY('InstanceDefaultDataPath') AS nvarchar(512));";
+                break;
+            case FolderProbe.DatabaseFile:
+                command.CommandText = $"SELECT TOP (1) CAST(physical_name AS nvarchar(512)) FROM {Quote(DatabaseName)}.sys.database_files WHERE type = 0 ORDER BY file_id;";
+                break;
+            case FolderProbe.MasterFile:
+                command.CommandText = "SELECT TOP (1) CAST(physical_name AS nvarchar(512)) FROM sys.master_files WHERE database_id = DB_ID(@name) AND type = 0 ORDER BY file_id;";
+                command.Parameters.Add(new SqlParameter("@name", SqlDbType.NVarChar, 128) { Value = DatabaseName });
+                break;
+            default:
+                command.CommandText = "SELECT TOP (1) CAST(service_account AS nvarchar(512)) FROM sys.dm_server_services WHERE servicename LIKE N'SQL Server (%';";
+                break;
+        }
+
+        return await command.ExecuteScalarAsync(cancellationToken) as string;
+    }
+
+    /// <summary>The service account name for a message, or null when SQL Server does not tell (it needs VIEW SERVER STATE).</summary>
+    private async Task<string?> TryServiceAccountAsync(SqlConnection connection, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await RunProbeAsync(connection, FolderProbe.ServiceAccount, cancellationToken);
+        }
+        catch (SqlException)
+        {
+            return null;
+        }
     }
 
     private static SqlCommand Command(SqlConnection connection, string text, string path)
@@ -264,6 +379,12 @@ internal sealed partial class SqlServerBackupEngine(
 
         return new BackupException("Failed", $"SQL Server could not {action} the database: {exception.Message}", exception);
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "SQL Server backups are written to {Folder} because {Reason}.")]
+    private static partial void LogFolderChosen(ILogger logger, string folder, string reason);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "SQL Server could not tell the backup folder with {Probe}; trying the next way.")]
+    private static partial void LogProbeFailed(ILogger logger, string probe, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Could not delete the old database backup file {Path}.")]
     private static partial void LogBackupFileNotDeleted(ILogger logger, string path, Exception exception);

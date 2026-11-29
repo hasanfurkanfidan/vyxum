@@ -45,27 +45,44 @@ public class BackupRoundTripTests
         await using var database = CreateOrSkip(provider);
         await using var host = await TestModuleHost.StartAsync(database);
         var backups = host.Services.GetRequiredService<DatabaseBackups>();
+        try
+        {
+            await SetAsync(host, "before");
+            var backup = await backups.CreateBackupAsync("manual", [], Ct);
+            backup.ShouldNotBeNull();
+            backup.Reason.ShouldBe("manual");
+            backup.SizeBytes.ShouldBeGreaterThan(0);
+            backups.List().Select(b => b.Id).ShouldContain(backup.Id);
 
-        await SetAsync(host, "before");
-        var backup = await backups.CreateBackupAsync("manual", [], Ct);
-        backup.ShouldNotBeNull();
-        backup.Reason.ShouldBe("manual");
-        backup.SizeBytes.ShouldBeGreaterThan(0);
-        backups.List().Select(b => b.Id).ShouldContain(backup.Id);
+            await SetAsync(host, "after");
+            (await GetAsync(host)).ShouldBe("after");
 
-        await SetAsync(host, "after");
-        (await GetAsync(host)).ShouldBe("after");
+            await backups.RestoreAsync(backup.Id, Ct);
 
-        await backups.RestoreAsync(backup.Id, Ct);
+            (await GetAsync(host)).ShouldBe("before");
+            var safety = backups.List().Single(b => b.Reason == "beforerestore");
 
-        (await GetAsync(host)).ShouldBe("before");
-        var safety = backups.List().Single(b => b.Reason == "beforerestore");
-
-        // The backup taken before the restore holds what was lost, so the restore can be undone.
-        await backups.RestoreAsync(safety.Id, Ct);
-        (await GetAsync(host)).ShouldBe("after");
-        backups.List().Count(b => b.Reason == "beforerestore").ShouldBe(2);
-        backups.List().Select(b => b.Id).ShouldContain(backup.Id);
+            // The backup taken before the restore holds what was lost, so the restore can be undone.
+            await backups.RestoreAsync(safety.Id, Ct);
+            (await GetAsync(host)).ShouldBe("after");
+            backups.List().Count(b => b.Reason == "beforerestore").ShouldBe(2);
+            backups.List().Select(b => b.Id).ShouldContain(backup.Id);
+        }
+        finally
+        {
+            // SQL Server writes .bak files next to its own data; remove them when that folder is reachable.
+            foreach (var written in backups.List().Where(b => b.Path.EndsWith(".bak", StringComparison.OrdinalIgnoreCase)))
+            {
+                try
+                {
+                    File.Delete(written.Path);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // Not reachable from here.
+                }
+            }
+        }
     }
 
     [Fact]

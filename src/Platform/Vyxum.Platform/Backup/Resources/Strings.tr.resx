@@ -49,6 +49,6 @@
   <data name="Failed" xml:space="preserve"><value>Yedek alınamadı. Ayrıntı için Vyxum günlüğüne bakın.</value></data>
   <data name="RestoreInterrupted" xml:space="preserve"><value>Geri yükleme tamamlanamadı. Veritabanını kontrol edin, sonra yeniden deneyin ya da ondan önce alınan yedeği geri yükleyin.</value></data>
   <data name="SqlServerNoPermission" xml:space="preserve"><value>SQL Server isteği reddetti. SQL Server girişinin bu veritabanını yedekleme ve geri yükleme izni olmalı.</value></data>
-  <data name="SqlServerPathNotWritable" xml:space="preserve"><value>SQL Server yedek klasörünü kullanamadı. Klasörün var olduğunu ve SQL Server hizmet hesabının oraya yazabildiğini kontrol edin.</value></data>
-  <data name="SqlServerNoDirectory" xml:space="preserve"><value>SQL Server yedek klasörünü bildirmedi. Veritabanı yöneticinizden Vyxum:Backup:SqlServerDirectory ayarını yapmasını isteyin.</value></data>
+  <data name="SqlServerPathNotWritable" xml:space="preserve"><value>SQL Server yedek dosyasını yazamadı. vyxum.json içinde Vyxum:Backup:SqlServerDirectory ayarına var olan ve SQL Server hizmet hesabının yazabildiği bir klasör yazın (klasör ve hesap günlükte belirtilir), sonra yeniden deneyin.</value></data>
+  <data name="SqlServerNoDirectory" xml:space="preserve"><value>SQL Server yedekleri için hiçbir klasör bildirmedi. vyxum.json içinde Vyxum:Backup:SqlServerDirectory ayarına SQL Server hizmet hesabının yazabildiği bir klasör yazın, sonra yeniden deneyin.</value></data>
 </root>

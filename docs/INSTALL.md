@@ -96,7 +96,7 @@ Optional settings in `vyxum.json` (you normally do not need them):
 { "Vyxum": { "Backup": { "NightlyEnabled": true, "NightlyTime": "02:00", "KeepCount": 14, "SqlServerDirectory": "D:\\SqlBackups" } } }
 ```
 
-`SqlServerDirectory` is the folder as the SQL Server service sees it; leave it out to use SQL Server's default backup folder.
+`SqlServerDirectory` is the folder as the SQL Server service sees it; leave it out to use SQL Server's default backup folder. If SQL Server reports none (for example LocalDB), Vyxum uses the folder of the database's data file. If a backup still fails with a folder or permission error, set `SqlServerDirectory` to a folder the SQL Server service account can write.
 
 ## 6. Update
 

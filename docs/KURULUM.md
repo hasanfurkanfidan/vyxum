@@ -96,7 +96,7 @@ SQL Server veritabanı kullanıyorsanız Vyxum SQL Server'ın kendi yedeklemesin
 { "Vyxum": { "Backup": { "NightlyEnabled": true, "NightlyTime": "02:00", "KeepCount": 14, "SqlServerDirectory": "D:\\SqlBackups" } } }
 ```
 
-`SqlServerDirectory`, SQL Server hizmetinin gördüğü klasördür; SQL Server'ın varsayılan yedek klasörü için boş bırakın.
+`SqlServerDirectory`, SQL Server hizmetinin gördüğü klasördür; SQL Server'ın varsayılan yedek klasörü için boş bırakın. SQL Server hiçbir klasör bildirmezse (örneğin LocalDB) Vyxum veritabanı veri dosyasının klasörünü kullanır. Yedek yine de klasör veya izin hatasıyla başarısız olursa `SqlServerDirectory` ayarına SQL Server hizmet hesabının yazabildiği bir klasör yazın.
 
 ## 6. Güncelleme
 
