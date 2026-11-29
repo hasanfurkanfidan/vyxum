@@ -12,6 +12,7 @@ test('Products: import from Excel (preview, then import)', async ({ page, t, sho
     t('products.ImportColumnSaleUnit'),
     t('products.ImportColumnUnitPrice'),
     t('products.ImportColumnBarcode'),
+    t('products.ImportColumnSku'),
     t('products.ImportColumnLotTracking'),
   ];
   const file = {
@@ -19,9 +20,9 @@ test('Products: import from Excel (preview, then import)', async ({ page, t, sho
     mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     buffer: xlsx([
       header,
-      ['IA-001', 'İçe aktarılan badem 250 g', 'kg', '95,50', '8690000040018', t('products.ImportYes')],
-      ['URN-003', 'Başka ad', 'kg', '10', null, null],
-      ['IA-002', null, 'kg', '10', null, null],
+      ['IA-001', 'İçe aktarılan badem 250 g', 'kg', '95,50', '8690000040018', 'STK-IA-001', t('products.ImportYes')],
+      ['URN-003', 'Başka ad', 'kg', '10', null, null, null],
+      ['IA-002', null, 'kg', '10', null, null, null],
     ]),
   };
 
@@ -67,10 +68,11 @@ test('Products: import from Excel (preview, then import)', async ({ page, t, sho
     await shot('ice-aktarma-sonuc');
   });
 
-  await test.step('The imported product has its barcode and lot tracking, and the existing one is untouched', async () => {
+  await test.step('The imported product has its barcode, stock code and lot tracking, and the existing one is untouched', async () => {
     await panel.getByRole('button', { name: t('products.ImportClose') }).click();
     await page.getByRole('button', { name: 'İçe aktarılan badem 250 g' }).click();
     await expect(page.getByLabel(t('products.Barcode'), { exact: true })).toHaveValue('8690000040018');
+    await expect(page.getByLabel(t('products.Sku'), { exact: true })).toHaveValue('STK-IA-001');
     await expect(page.getByLabel(t('products.LotTracking'), { exact: true })).toBeChecked();
     await expect(page.getByLabel(t('products.UnitPricePerKg'), { exact: true })).toHaveValue('95,50');
     await expect(page.getByRole('button', { name: exact('Lor peyniri 250 g') })).toBeVisible();

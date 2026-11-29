@@ -122,7 +122,7 @@ Products and Weighing are built into the host. The host always loads them, and n
 
 | Module | Project | What it does |
 |---|---|---|
-| Products | `src/Modules/Products/Vyxum.Modules.Products` | Product catalog: code, name, unit price, package tare, shelf life, barcode prefix, ingredients, and target weight with lower and upper tolerance (kg) |
+| Products | `src/Modules/Products/Vyxum.Modules.Products` | Product catalog: code, name, unit price, package tare, shelf life, barcode prefix, barcode, stock code (SKU), ingredients, and target weight with lower and upper tolerance (kg) |
 | Weighing | `src/Modules/Weighing/Vyxum.Modules.Weighing` | Weighing records: live weight from a device, software tare, net, amount, lot, cancel with a reason, list, totals and Excel export |
 
 Products endpoints (`/api/products`):

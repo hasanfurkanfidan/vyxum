@@ -28,6 +28,7 @@ interface FormValues {
   unitCost: string;
   barcode: string;
   lotTracking: boolean;
+  sku: string;
 }
 
 type FieldErrors = Partial<Record<ProductField, readonly string[]>>;
@@ -47,6 +48,7 @@ const emptyValues: FormValues = {
   unitCost: '',
   barcode: '',
   lotTracking: false,
+  sku: '',
 };
 
 export interface ProductCardProps {
@@ -73,6 +75,7 @@ function toValues(product: Product | null, culture: 'tr' | 'en'): FormValues {
     unitCost: toInputDecimal(product.unitCost ?? null, culture),
     barcode: product.barcode ?? '',
     lotTracking: product.lotTracking ?? false,
+    sku: product.sku ?? '',
   };
 }
 
@@ -184,6 +187,7 @@ export function ProductCard({ product: initial, onChanged }: ProductCardProps) {
       unitCost: optionalDecimal(values.unitCost),
       barcode: values.barcode,
       lotTracking: values.lotTracking,
+      sku: values.sku,
     };
 
     setBusy(true);
@@ -271,6 +275,17 @@ export function ProductCard({ product: initial, onChanged }: ProductCardProps) {
                 type="text"
                 value={values.barcode}
                 onChange={(event) => set('barcode', event.target.value)}
+              />
+            )}
+          </Field>
+          <Field id={fieldId('sku')} label={t('products.Sku')} hint={t('products.SkuHint')} errors={errors.sku}>
+            {(a) => (
+              <input
+                {...a}
+                className="input input--mono"
+                type="text"
+                value={values.sku}
+                onChange={(event) => set('sku', event.target.value)}
               />
             )}
           </Field>

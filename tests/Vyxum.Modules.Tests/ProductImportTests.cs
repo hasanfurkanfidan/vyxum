@@ -85,6 +85,32 @@ public class ProductImportTests
     [Theory]
     [InlineData(DatabaseProvider.Sqlite)]
     [InlineData(DatabaseProvider.SqlServer)]
+    public async Task The_stock_code_column_is_imported_and_an_empty_cell_keeps_the_value(DatabaseProvider provider)
+    {
+        await using var app = await ProductsTestApp.StartAsync(provider);
+        object?[] header = ["PLU", "Ürün adı", "Stok kodu (SKU)"];
+
+        var created = await ImportAsync(app, new MemoryStream(TestWorkbook.Build([header, ["1001", "Kaju", " STK-1001 "], ["1002", "Fındık", null]])));
+        (created.Created, created.Errors).ShouldBe((2, 0));
+        var products = await ProductsAsync(app);
+        products.Single(p => p.Code == "1001").Sku.ShouldBe("STK-1001");
+        products.Single(p => p.Code == "1002").Sku.ShouldBeNull();
+        (await SavedAsync(app)).Single(s => s.Code == "1001").Sku.ShouldBe("STK-1001");
+
+        // With the update flag a filled cell replaces it, an empty cell keeps it, and the same value is "unchanged".
+        var updated = await ImportAsync(app, new MemoryStream(TestWorkbook.Build([header, ["1001", "Kaju", null], ["1002", "Fındık", "STK-1002"]])), update: true);
+        (updated.Updated, updated.Unchanged).ShouldBe((1, 1));
+        products = await ProductsAsync(app);
+        products.Single(p => p.Code == "1001").Sku.ShouldBe("STK-1001");
+        products.Single(p => p.Code == "1002").Sku.ShouldBe("STK-1002");
+
+        var again = await ImportAsync(app, new MemoryStream(TestWorkbook.Build([header, ["1002", "Fındık", "STK-1002"]])), update: true);
+        (again.Updated, again.Unchanged).ShouldBe((0, 1));
+    }
+
+    [Theory]
+    [InlineData(DatabaseProvider.Sqlite)]
+    [InlineData(DatabaseProvider.SqlServer)]
     public async Task Preview_writes_nothing_and_reports_each_row(DatabaseProvider provider)
     {
         await using var app = await ProductsTestApp.StartAsync(provider);
@@ -233,6 +259,7 @@ public class ProductImportTests
         row.LowerTolerance.ShouldBe("0.005");
         row.UpperTolerance.ShouldBe("0.01");
         row.Barcode.ShouldBe("8690000020011");
+        row.Sku.ShouldBe("CSW-1001");
         row.BarcodePrefix.ShouldBe("29");
         row.LotTracking.ShouldBe(true);
         row.Ingredients.ShouldBe(ProductsStrings.Get("ImportExampleIngredients", culture));

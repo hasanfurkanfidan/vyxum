@@ -26,6 +26,8 @@ export interface Product {
   barcode: string | null;
   /** Whether the product is managed by lot (batch) numbers. */
   lotTracking: boolean;
+  /** The stock code (SKU) for stock and ERP; the PLU stays the scale code. */
+  sku: string | null;
 }
 
 export type SaleUnit = 'Kg' | 'Piece';
@@ -45,10 +47,11 @@ export interface ProductInput {
   unitCost: string | null;
   barcode: string | null;
   lotTracking: boolean;
+  sku: string | null;
 }
 
 /** Fields of the product card that the API validates. */
-export const productFields = ['code', 'name', 'unitPrice', 'packageTare', 'shelfLifeDays', 'barcodePrefix', 'ingredients', 'targetWeight', 'lowerTolerance', 'upperTolerance', 'saleUnit', 'unitCost', 'barcode', 'lotTracking'] as const;
+export const productFields = ['code', 'name', 'unitPrice', 'packageTare', 'shelfLifeDays', 'barcodePrefix', 'ingredients', 'targetWeight', 'lowerTolerance', 'upperTolerance', 'saleUnit', 'unitCost', 'barcode', 'lotTracking', 'sku'] as const;
 export type ProductField = (typeof productFields)[number];
 
 export function listProducts(search: string, includeInactive: boolean, options?: RequestOptions): Promise<Product[]> {
@@ -147,5 +150,6 @@ const importColumnNames: Record<string, string> = {
   barcode: 'Barcode',
   barcodePrefix: 'BarcodePrefix',
   lotTracking: 'LotTracking',
+  sku: 'Sku',
   ingredients: 'Ingredients',
 };

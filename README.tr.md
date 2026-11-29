@@ -124,7 +124,7 @@ Products ve Weighing modülleri sunucuya dahildir. Sunucu bunları her zaman yü
 
 | Modül | Proje | Ne yapar |
 |---|---|---|
-| Products | `src/Modules/Products/Vyxum.Modules.Products` | Ürün kataloğu: kod, ad, birim fiyat, ambalaj darası, raf ömrü, barkod öneki, içindekiler, hedef ağırlık ile alt ve üst tolerans (kg) |
+| Products | `src/Modules/Products/Vyxum.Modules.Products` | Ürün kataloğu: kod, ad, birim fiyat, ambalaj darası, raf ömrü, barkod öneki, barkod, stok kodu (SKU), içindekiler, hedef ağırlık ile alt ve üst tolerans (kg) |
 | Weighing | `src/Modules/Weighing/Vyxum.Modules.Weighing` | Tartım kayıtları: cihazdan canlı ağırlık, yazılımsal dara, net, tutar, parti, neden belirterek iptal, liste, toplamlar ve Excel dışa aktarma |
 
 Products uç noktaları (`/api/products`):

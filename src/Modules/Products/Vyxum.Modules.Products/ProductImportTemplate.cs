@@ -16,7 +16,7 @@ public static class ProductImportTemplate
 
     private const uint BoldStyle = 1;
 
-    private static readonly double[] Widths = [10, 28, 14, 16, 16, 16, 14, 16, 14, 14, 18, 14, 14, 30];
+    private static readonly double[] Widths = [10, 28, 14, 16, 16, 16, 14, 16, 14, 14, 18, 18, 14, 14, 30];
 
     /// <summary>Builds the template with headers and the example in <paramref name="culture"/>; the stream is positioned at its start.</summary>
     public static MemoryStream Create(CultureInfo culture)
@@ -49,7 +49,7 @@ public static class ProductImportTemplate
                 header.Append(TextCell(index, 1, Text(column.HeaderKey), BoldStyle));
             }
 
-            // An example product sold by weight, with a barcode and lot tracking.
+            // An example product sold by weight, with a barcode, a stock code and lot tracking.
             var example = new Row { RowIndex = 2U };
             Cell[] exampleCells =
             [
@@ -64,9 +64,10 @@ public static class ProductImportTemplate
                 NumberCell(8, 2, "0.005"),
                 NumberCell(9, 2, "0.01"),
                 TextCell(10, 2, "8690000020011"),
-                TextCell(11, 2, "29"),
-                TextCell(12, 2, Text("ImportYes")),
-                TextCell(13, 2, Text("ImportExampleIngredients")),
+                TextCell(11, 2, "CSW-1001"),
+                TextCell(12, 2, "29"),
+                TextCell(13, 2, Text("ImportYes")),
+                TextCell(14, 2, Text("ImportExampleIngredients")),
             ];
             example.Append(exampleCells);
 

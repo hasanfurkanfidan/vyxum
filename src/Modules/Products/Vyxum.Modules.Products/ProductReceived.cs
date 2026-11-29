@@ -17,6 +17,7 @@ namespace Vyxum.Modules.Products;
 /// <param name="LotTracking">Whether the ERP manages the item by lot; stored on the product card.</param>
 /// <param name="Active">False when the card is inactive in the ERP.</param>
 /// <param name="IfExists"><c>Update</c>: change the existing product; anything else (<c>Leave</c>): keep it as it is.</param>
+/// <param name="Sku">The ERP stock code, if the sender has one; stored on the product card as the stock code (SKU), cut to the card limit when too long. Null from older senders leaves the card's stock code as it is.</param>
 [IntegrationEvent("integration.product-received", 1)]
 public sealed record ProductReceived(
     Guid ConnectionId,
@@ -28,4 +29,5 @@ public sealed record ProductReceived(
     string? Barcode,
     bool LotTracking,
     bool Active,
-    string IfExists) : IIntegrationEvent;
+    string IfExists,
+    string? Sku = null) : IIntegrationEvent;

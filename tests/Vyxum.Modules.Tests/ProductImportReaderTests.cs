@@ -37,6 +37,29 @@ public class ProductImportReaderTests
         file.UnknownColumns.ShouldBeEmpty();
     }
 
+    [Theory]
+    [InlineData("Stok kodu (SKU)")]
+    [InlineData("Stock code (SKU)")]
+    [InlineData("SKU")]
+    [InlineData("stock code")]
+    public void The_stock_code_column_is_found_by_its_headers(string header)
+    {
+        var file = Read([["PLU", "Name", header], ["1001", "Kaju", " STK-9 "]]);
+
+        file.UnknownColumns.ShouldBeEmpty();
+        file.Rows.ShouldHaveSingleItem().Sku.ShouldBe("STK-9");
+    }
+
+    [Fact]
+    public void A_bare_stok_kodu_header_still_means_the_plu()
+    {
+        var file = Read([["Stok kodu", "Ürün adı", "SKU"], ["1001", "Kaju", "STK-9"]]);
+
+        var row = file.Rows.ShouldHaveSingleItem();
+        row.Code.ShouldBe("1001");
+        row.Sku.ShouldBe("STK-9");
+    }
+
     [Fact]
     public void English_headers_are_read_with_shared_strings_and_any_case()
     {

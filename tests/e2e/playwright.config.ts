@@ -48,7 +48,7 @@ export default defineConfig<VyxumOptions>({
     { name: 'setup', testMatch: /01-setup\.spec\.ts/, use: { ...desktop, culture: 'tr' } },
     {
       name: 'core',
-      testMatch: /0[2-9]-.*\.spec\.ts/,
+      testMatch: /(0[2-9]|[1-9][0-9])-.*\.spec\.ts/,
       dependencies: ['setup'],
       use: { ...desktop, culture: 'tr' },
     },
