@@ -34,7 +34,7 @@ and an update key can never sign a license. There is no download: the file is se
 3. Give the customer the `.vxupdate`. The setup `.exe` alone keeps working too.
 
 The version must be higher than the installed one (a pre-release such as `1.5.0-beta.1` is lower than `1.5.0`). The
-version in the package must match the setup's version.
+version in the package should match the setup's own version.
 
 ## What the package is
 
