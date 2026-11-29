@@ -48,8 +48,12 @@ public class ProductReceivedTests
         product.IsActive.ShouldBeTrue();
         product.SaleUnit.ShouldBe(SaleUnit.Kg);
         product.UnitPrice.ShouldBeNull();
+        product.Barcode.ShouldBe("8690000020011");
+        product.LotTracking.ShouldBeTrue();
         var saved = (await SavedAsync(app)).ShouldHaveSingleItem();
         saved.Code.ShouldBe("KJ-2001");
+        saved.Barcode.ShouldBe("8690000020011");
+        saved.LotTracking.ShouldBe(true);
         saved.ProductId.ShouldBe(product.Id);
         (await app.OutboxAsync()).Where(m => m.EventName == "integration.product-received").ShouldAllBe(m => m.ProcessedAt != null);
 
@@ -108,8 +112,11 @@ public class ProductReceivedTests
         product.LowerTolerance.ShouldBe(0.005m);
         product.UpperTolerance.ShouldBe(0.010m);
         product.UnitCost.ShouldBe(412.50m);
+        product.Barcode.ShouldBe("8690000020011");
+        product.LotTracking.ShouldBeTrue();
         (await SavedAsync(app)).Count.ShouldBe(2);
         (await SavedAsync(app)).Last().Name.ShouldBe("Kaju yeni");
+        (await SavedAsync(app)).Last().LotTracking.ShouldBe(true);
     }
 
     [Theory]
@@ -128,6 +135,46 @@ public class ProductReceivedTests
         product.Name.ShouldBe("Kaju (eski)");
         product.IsActive.ShouldBeTrue();
         (await SavedAsync(app)).Count.ShouldBe(before);
+    }
+
+    [Theory]
+    [InlineData(DatabaseProvider.Sqlite)]
+    [InlineData(DatabaseProvider.SqlServer)]
+    public async Task Leave_keeps_the_barcode_and_lot_tracking_and_update_replaces_or_clears_them(DatabaseProvider provider)
+    {
+        await using var app = await ProductsTestApp.StartAsync(provider);
+        (await app.SendAsync(HttpMethod.Post, "/api/products", new { code = "KJ-2001", name = "Kaju", barcode = "111", lotTracking = true })).Response.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        await app.SendEventAsync(Card(barcode: "999", lot: false, ifExists: "Leave"));
+        var kept = (await ProductsAsync(app)).ShouldHaveSingleItem();
+        kept.Barcode.ShouldBe("111");
+        kept.LotTracking.ShouldBeTrue();
+
+        await app.SendEventAsync(Card(barcode: "999", lot: false, ifExists: "Update"));
+        var changed = (await ProductsAsync(app)).ShouldHaveSingleItem();
+        changed.Barcode.ShouldBe("999");
+        changed.LotTracking.ShouldBeFalse();
+        (await SavedAsync(app)).Last().Barcode.ShouldBe("999");
+
+        await app.SendEventAsync(Card(barcode: "  ", lot: false, ifExists: "Update"));
+        (await ProductsAsync(app)).ShouldHaveSingleItem().Barcode.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(DatabaseProvider.Sqlite)]
+    [InlineData(DatabaseProvider.SqlServer)]
+    public async Task A_barcode_longer_than_the_limit_is_cut_and_the_card_is_still_taken(DatabaseProvider provider)
+    {
+        await using var app = await ProductsTestApp.StartAsync(provider);
+
+        await app.SendEventAsync(Card(code: "L-1", barcode: new string('7', 100)));
+        await app.SendEventAsync(Card(code: "L-2", barcode: new string('8', ProductLimits.BarcodeMaxLength + 5), ifExists: "Update"));
+        await app.SendEventAsync(Card(code: "L-2", barcode: new string('8', 100), ifExists: "Update"));
+
+        var products = await ProductsAsync(app);
+        products.Single(p => p.Code == "L-1").Barcode.ShouldBe(new string('7', ProductLimits.BarcodeMaxLength));
+        products.Single(p => p.Code == "L-2").Barcode.ShouldBe(new string('8', ProductLimits.BarcodeMaxLength));
+        (await SavedAsync(app)).Count.ShouldBe(2);
     }
 
     [Theory]

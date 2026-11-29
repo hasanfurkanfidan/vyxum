@@ -22,6 +22,10 @@ namespace Vyxum.Modules.Products.Migrations.Sqlite
                     b.Property<Guid>("Id")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Barcode")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("BarcodePrefix")
                         .HasMaxLength(16)
                         .HasColumnType("TEXT");
@@ -39,6 +43,9 @@ namespace Vyxum.Modules.Products.Migrations.Sqlite
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("LotTracking")
                         .HasColumnType("INTEGER");
 
                     b.Property<decimal?>("LowerTolerance")
@@ -82,6 +89,8 @@ namespace Vyxum.Modules.Products.Migrations.Sqlite
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Barcode");
 
                     b.HasIndex("Code")
                         .IsUnique();

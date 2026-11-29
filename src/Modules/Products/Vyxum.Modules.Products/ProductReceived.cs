@@ -13,8 +13,8 @@ namespace Vyxum.Modules.Products;
 /// <param name="Code">The product code to create or update.</param>
 /// <param name="Name">The name.</param>
 /// <param name="Unit">The ERP inventory unit, such as <c>kg</c> or <c>adet</c>; an unknown one is ignored.</param>
-/// <param name="Barcode">The ERP barcode. Carried for the future; a product card has no field for it yet.</param>
-/// <param name="LotTracking">Whether the ERP manages the item by lot. Carried for the future; a product card has no field for it yet.</param>
+/// <param name="Barcode">The ERP barcode; stored on the product card, cut to the card limit when too long.</param>
+/// <param name="LotTracking">Whether the ERP manages the item by lot; stored on the product card.</param>
 /// <param name="Active">False when the card is inactive in the ERP.</param>
 /// <param name="IfExists"><c>Update</c>: change the existing product; anything else (<c>Leave</c>): keep it as it is.</param>
 [IntegrationEvent("integration.product-received", 1)]

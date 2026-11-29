@@ -27,6 +27,10 @@ namespace Vyxum.Modules.Products.Migrations.SqlServer
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("Barcode")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<string>("BarcodePrefix")
                         .HasMaxLength(16)
                         .HasColumnType("nvarchar(16)");
@@ -44,6 +48,9 @@ namespace Vyxum.Modules.Products.Migrations.SqlServer
                         .HasColumnType("nvarchar(4000)");
 
                     b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("LotTracking")
                         .HasColumnType("bit");
 
                     b.Property<decimal?>("LowerTolerance")
@@ -87,6 +94,8 @@ namespace Vyxum.Modules.Products.Migrations.SqlServer
                         .HasColumnType("decimal(18,4)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Barcode");
 
                     b.HasIndex("Code")
                         .IsUnique();

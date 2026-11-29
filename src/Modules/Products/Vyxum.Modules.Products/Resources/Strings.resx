@@ -50,4 +50,8 @@
   <data name="SaleUnitHint" xml:space="preserve"><value>Sold by the piece: the target weight is the net weight of one piece.</value></data>
   <data name="PieceNeedsWeight" xml:space="preserve"><value>A product sold by the piece needs the weight of one piece as its target weight.</value></data>
   <data name="UnitCostPerKg" xml:space="preserve"><value>Unit cost per kg</value></data>
+  <data name="BarcodeTooLong" xml:space="preserve"><value>Barcode is too long (at most 64 characters).</value></data>
+  <data name="Barcode" xml:space="preserve"><value>Barcode</value></data>
+  <data name="LotTracking" xml:space="preserve"><value>Lot tracking</value></data>
+  <data name="LotTrackingHint" xml:space="preserve"><value>This product is tracked by lot number.</value></data>
 </root>

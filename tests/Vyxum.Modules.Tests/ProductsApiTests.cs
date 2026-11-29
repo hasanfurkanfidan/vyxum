@@ -268,6 +268,62 @@ public class ProductsApiTests
     [Theory]
     [InlineData(DatabaseProvider.Sqlite)]
     [InlineData(DatabaseProvider.SqlServer)]
+    public async Task Barcode_and_lot_tracking_round_trip_are_trimmed_and_limited(DatabaseProvider provider)
+    {
+        await using var app = await ProductsTestApp.StartAsync(provider);
+
+        var (created, json) = await app.SendAsync(HttpMethod.Post, "/api/products", new { code = "B1", name = "Beans", barcode = "  8690000020011 ", lotTracking = true });
+        created.StatusCode.ShouldBe(HttpStatusCode.Created);
+        json.GetProperty("barcode").GetString().ShouldBe("8690000020011");
+        json.GetProperty("lotTracking").GetBoolean().ShouldBeTrue();
+        var id = json.GetProperty("id").GetGuid();
+
+        var (_, got) = await app.SendAsync(HttpMethod.Get, $"/api/products/{id}");
+        got.GetProperty("barcode").GetString().ShouldBe("8690000020011");
+        got.GetProperty("lotTracking").GetBoolean().ShouldBeTrue();
+
+        // A blank barcode becomes null; leaving lot tracking out means off. Barcodes are not unique.
+        var (updated, updatedJson) = await app.SendAsync(HttpMethod.Put, $"/api/products/{id}", new { code = "B1", name = "Beans", barcode = "   " });
+        updated.StatusCode.ShouldBe(HttpStatusCode.OK);
+        updatedJson.GetProperty("barcode").ValueKind.ShouldBe(JsonValueKind.Null);
+        updatedJson.GetProperty("lotTracking").GetBoolean().ShouldBeFalse();
+        var (twin, _) = await app.SendAsync(HttpMethod.Post, "/api/products", new { code = "B2", name = "Beans 2", barcode = "111" });
+        var (twin2, _) = await app.SendAsync(HttpMethod.Post, "/api/products", new { code = "B3", name = "Beans 3", barcode = "111" });
+        twin.StatusCode.ShouldBe(HttpStatusCode.Created);
+        twin2.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        var (exact, ok) = await app.SendAsync(HttpMethod.Post, "/api/products", new { code = "B4", name = "Edge", barcode = new string('9', ProductLimits.BarcodeMaxLength) });
+        exact.StatusCode.ShouldBe(HttpStatusCode.Created);
+        ok.GetProperty("barcode").GetString()!.Length.ShouldBe(ProductLimits.BarcodeMaxLength);
+
+        var (tooLong, problem) = await app.SendAsync(HttpMethod.Post, "/api/products", new { code = "B5", name = "Long", barcode = new string('9', ProductLimits.BarcodeMaxLength + 1) });
+        tooLong.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        ErrorKeys(problem, "barcode").ShouldBe(["products.BarcodeTooLong"]);
+    }
+
+    [Theory]
+    [InlineData(DatabaseProvider.Sqlite)]
+    [InlineData(DatabaseProvider.SqlServer)]
+    public async Task Search_also_matches_the_barcode(DatabaseProvider provider)
+    {
+        await using var app = await ProductsTestApp.StartAsync(provider);
+        await CreateAsync(app, new { code = "101", name = "Cheese", barcode = "8690000020011" });
+        await CreateAsync(app, new { code = "102", name = "Olives", barcode = "ABC-777" });
+        await CreateAsync(app, new { code = "103", name = "Bread" });
+
+        var (_, byBarcode) = await app.SendAsync(HttpMethod.Get, "/api/products?search=0000200");
+        Codes(byBarcode).ShouldBe(["101"]);
+
+        var (_, ignoringCase) = await app.SendAsync(HttpMethod.Get, "/api/products?search=abc-7");
+        Codes(ignoringCase).ShouldBe(["102"]);
+
+        var (_, none) = await app.SendAsync(HttpMethod.Get, "/api/products?search=999999");
+        Codes(none).ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(DatabaseProvider.Sqlite)]
+    [InlineData(DatabaseProvider.SqlServer)]
     public async Task Search_matches_code_or_name_and_list_is_ordered_by_code(DatabaseProvider provider)
     {
         await using var app = await ProductsTestApp.StartAsync(provider);
@@ -348,12 +404,20 @@ public class ProductsApiTests
         events[0].BarcodePrefix.ShouldBe("28");
         events[0].Ingredients.ShouldBe("Milk*, salt");
         events[0].TargetWeight.ShouldBeNull();
+        events.ShouldAllBe(e => e.Barcode == null && e.LotTracking == false);
         events[1].TargetWeight.ShouldBe(0.25m);
         events[1].LowerTolerance.ShouldBe(0.005m);
         events[1].UpperTolerance.ShouldBe(0.01m);
         events[3].UpperTolerance.ShouldBe(0.01m);
         events[1].UnitPrice.ShouldBe(900m);
         events[1].ShelfLifeDays.ShouldBe(60);
+
+        // Barcode and lot tracking are published too.
+        var (_, tracked) = await app.SendAsync(HttpMethod.Post, "/api/products", new { code = "201", name = "Rice", barcode = "869123", lotTracking = true });
+        var rice = (await app.OutboxAsync()).Select(m => JsonSerializer.Deserialize<ProductSaved>(m.Payload, JsonSerializerOptions.Web)!).Single(e => e.Code == "201");
+        rice.Barcode.ShouldBe("869123");
+        rice.LotTracking.ShouldBe(true);
+        tracked.GetProperty("lotTracking").GetBoolean().ShouldBeTrue();
 
         // An event stored before the target fields existed still reads, with them empty.
         JsonSerializer.Deserialize<ProductSaved>(
@@ -362,6 +426,11 @@ public class ProductsApiTests
         JsonSerializer.Deserialize<ProductSaved>(
             """{"productId":"0e7d3f7a-5d0e-4a39-9f0e-000000000417","code":"1","name":"N","isActive":true}""",
             JsonSerializerOptions.Web)!.Ingredients.ShouldBeNull();
+        var old = JsonSerializer.Deserialize<ProductSaved>(
+            """{"productId":"0e7d3f7a-5d0e-4a39-9f0e-000000000417","code":"1","name":"N","isActive":true}""",
+            JsonSerializerOptions.Web)!;
+        old.Barcode.ShouldBeNull();
+        old.LotTracking.ShouldBeNull();
     }
 
     [Fact]

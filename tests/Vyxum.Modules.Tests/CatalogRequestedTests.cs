@@ -21,7 +21,7 @@ public class CatalogRequestedTests
         {
             for (var i = 0; i < count; i++)
             {
-                db.Products.Add(new Product { Id = Guid.NewGuid(), Code = "P" + i.ToString("D4", System.Globalization.CultureInfo.InvariantCulture), Name = "Urun " + i, IsActive = i % 7 != 0, CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow });
+                db.Products.Add(new Product { Id = Guid.NewGuid(), Code = "P" + i.ToString("D4", System.Globalization.CultureInfo.InvariantCulture), Name = "Urun " + i, IsActive = i % 7 != 0, Barcode = i % 3 == 0 ? "869" + i.ToString("D10", System.Globalization.CultureInfo.InvariantCulture) : null, LotTracking = i % 3 == 0, CreatedAtUtc = DateTime.UtcNow, UpdatedAtUtc = DateTime.UtcNow });
             }
 
             await db.SaveChangesAsync(Ct);
@@ -50,6 +50,10 @@ public class CatalogRequestedTests
         saved.Select(s => s.Code).Distinct().Count().ShouldBe(count);
         saved.Count(s => !s.IsActive).ShouldBe(Enumerable.Range(0, count).Count(i => i % 7 == 0));
         saved.ShouldAllBe(s => s.SaleUnit == "Kg");
+        saved.Count(s => s.LotTracking == true).ShouldBe(Enumerable.Range(0, count).Count(i => i % 3 == 0));
+        saved.Count(s => s.LotTracking == false).ShouldBe(Enumerable.Range(0, count).Count(i => i % 3 != 0));
+        saved.Single(s => s.Code == "P0003").Barcode.ShouldBe("8690000000003");
+        saved.Single(s => s.Code == "P0004").Barcode.ShouldBeNull();
         var after = await app.WithDbAsync(db => db.Products.AsNoTracking().OrderBy(p => p.Code).Select(p => p.UpdatedAtUtc).ToListAsync(Ct));
         after.ShouldBe(before);
     }

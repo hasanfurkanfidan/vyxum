@@ -50,4 +50,8 @@
   <data name="SaleUnitHint" xml:space="preserve"><value>Adetle satılan üründe hedef ağırlık bir adedin net ağırlığıdır.</value></data>
   <data name="PieceNeedsWeight" xml:space="preserve"><value>Adetle satılan üründe bir adedin ağırlığını hedef ağırlık olarak girin.</value></data>
   <data name="UnitCostPerKg" xml:space="preserve"><value>Birim maliyet (kg başına)</value></data>
+  <data name="BarcodeTooLong" xml:space="preserve"><value>Barkod çok uzun (en çok 64 karakter).</value></data>
+  <data name="Barcode" xml:space="preserve"><value>Barkod</value></data>
+  <data name="LotTracking" xml:space="preserve"><value>Parti takibi</value></data>
+  <data name="LotTrackingHint" xml:space="preserve"><value>Bu ürün parti (lot) numarasıyla izlenir.</value></data>
 </root>

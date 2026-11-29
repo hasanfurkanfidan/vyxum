@@ -30,8 +30,10 @@ public sealed class ProductsDbContext(DbContextOptions<ProductsDbContext> option
             entity.Property(p => p.UnitCost).HasPrecision(18, 4);
             entity.Property(p => p.SaleUnit).HasConversion<string>().HasMaxLength(16);
             entity.Property(p => p.BarcodePrefix).HasMaxLength(ProductLimits.BarcodePrefixMaxLength);
+            entity.Property(p => p.Barcode).HasMaxLength(ProductLimits.BarcodeMaxLength);
             entity.Property(p => p.Ingredients).HasMaxLength(ProductLimits.IngredientsMaxLength);
             entity.HasIndex(p => p.Code).IsUnique();
+            entity.HasIndex(p => p.Barcode);
         });
     }
 }
@@ -47,6 +49,9 @@ public static class ProductLimits
 
     /// <summary>Maximum length of <see cref="Product.BarcodePrefix"/>.</summary>
     public const int BarcodePrefixMaxLength = 16;
+
+    /// <summary>Maximum length of <see cref="Product.Barcode"/>.</summary>
+    public const int BarcodeMaxLength = 64;
 
     /// <summary>Maximum length of <see cref="Product.Ingredients"/>.</summary>
     public const int IngredientsMaxLength = 4000;
@@ -84,6 +89,12 @@ public sealed class Product
 
     /// <summary>Barcode prefix.</summary>
     public string? BarcodePrefix { get; set; }
+
+    /// <summary>The product barcode, for lookups; not unique, because ERPs can hold duplicates. Not the weight-embedded <see cref="BarcodePrefix"/>.</summary>
+    public string? Barcode { get; set; }
+
+    /// <summary>Whether the product is managed by lot (batch) numbers.</summary>
+    public bool LotTracking { get; set; }
 
     /// <summary>Ingredients; allergens are marked with asterisks.</summary>
     public string? Ingredients { get; set; }
