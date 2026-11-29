@@ -289,7 +289,20 @@ public static partial class ModuleValidator
         foreach (var group in declared.Where(d => d.Published).GroupBy(d => (d.Event.Name, d.Event.Version)))
         {
             var moduleIds = group.Select(d => d.ModuleId).Distinct().ToList();
-            if (moduleIds.Count > 1)
+            if (moduleIds.Count < 2)
+            {
+                continue;
+            }
+
+            var flags = group.Select(d => d.Event.ManyPublishers).Distinct().ToList();
+            if (flags.Count > 1)
+            {
+                problems.Add($"Integration event '{group.Key.Name}' v{group.Key.Version} is published by several modules " +
+                             "that disagree on ManyPublishers: " +
+                             string.Join(", ", group.GroupBy(d => d.ModuleId).Select(g => $"'{g.Key}' ({(g.First().Event.ManyPublishers ? "true" : "false")})")) +
+                             ". Every publisher must set it to true, or only one module may publish the event.");
+            }
+            else if (!flags[0])
             {
                 problems.Add($"Integration event '{group.Key.Name}' v{group.Key.Version} is published by more than one module: " +
                              string.Join(", ", moduleIds.Select(m => $"'{m}'")) + ".");

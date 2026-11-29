@@ -8,13 +8,13 @@ namespace Vyxum.Modules.Weighing;
 /// A module that starts after records already exist and needs them from the start publishes it (today the paid
 /// Reports module, design decision "Geçmiş tartımlar yüklenir"); the Weighing module does not know who asks. The
 /// requester asks for the next page after each page that is not the last, so every answer is one short transaction
-/// even with hundreds of thousands of records. Only one module may publish an event name, so a second such module would
-/// ask through its own event.
+/// even with hundreds of thousands of records. Any module may send this request, so each sender declares its copy with ManyPublishers;
+/// this module only answers.
 /// </summary>
 /// <param name="RequestId">Id the requester chooses; repeated on every page of the answer.</param>
 /// <param name="AfterRecordId">The page starts after this record id: 0 for the first page, then the last record id of the page before.</param>
 /// <param name="Page">The page number to give the answer, from 1.</param>
-[IntegrationEvent("weighing.history-requested", 1)]
+[IntegrationEvent("weighing.history-requested", 1, ManyPublishers = true)]
 public sealed record WeighingHistoryRequested(Guid RequestId, long AfterRecordId = 0, int Page = 1) : IIntegrationEvent;
 
 /// <summary>

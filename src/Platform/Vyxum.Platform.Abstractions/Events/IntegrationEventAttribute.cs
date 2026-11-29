@@ -14,6 +14,13 @@ public sealed class IntegrationEventAttribute(string name, int version) : Attrib
     /// <summary>Event version.</summary>
     public int Version { get; } = version;
 
+    /// <summary>
+    /// True for a request event that any module may send: a request asks the owner of some data to answer, and the
+    /// answer still has one publisher. Every module that publishes the event must set this on its own copy; when a
+    /// copy does not, the rule that one module publishes an event name and version applies.
+    /// </summary>
+    public bool ManyPublishers { get; init; }
+
     /// <summary>Returns the attribute declared on <paramref name="eventType"/>, or null.</summary>
     public static IntegrationEventAttribute? Find(Type eventType) =>
         eventType.GetCustomAttribute<IntegrationEventAttribute>(inherit: false);

@@ -111,6 +111,33 @@ public class ModuleValidatorTests
     }
 
     [Fact]
+    public void Request_event_published_by_two_modules_that_both_allow_it_is_not_a_problem()
+    {
+        Problems(
+            TestModule.Create("a", publishes: [typeof(CatalogAsk)]),
+            TestModule.Create("b", publishes: [typeof(CatalogAskCopy)]))
+            .ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Request_event_published_by_two_modules_where_one_does_not_allow_it_is_a_problem()
+    {
+        Problems(
+            TestModule.Create("a", publishes: [typeof(CatalogAsk)]),
+            TestModule.Create("b", publishes: [typeof(CatalogAskStrict)]))
+            .ShouldHaveSingleItem().ShouldContain("disagree on ManyPublishers: 'a' (true), 'b' (false)");
+    }
+
+    [Fact]
+    public void Request_event_published_by_two_modules_that_both_do_not_allow_it_is_a_problem()
+    {
+        Problems(
+            TestModule.Create("a", publishes: [typeof(CatalogAskStrict)]),
+            TestModule.Create("b", publishes: [typeof(CatalogAskStrictCopy)]))
+            .ShouldHaveSingleItem().ShouldBe("Integration event 'samples.catalog-ask' v1 is published by more than one module: 'a', 'b'.");
+    }
+
+    [Fact]
     public void Event_name_and_version_on_two_types_of_one_module_is_a_problem()
     {
         Problems(TestModule.Create("a", publishes: [typeof(OrderPlaced), typeof(OrderPlacedCopy)]))
@@ -164,6 +191,18 @@ public class ModuleValidatorTests
 
     [IntegrationEvent("samples.order-placed", 1)]
     private sealed record OrderPlacedCopy(Guid OrderId) : IIntegrationEvent;
+
+    [IntegrationEvent("samples.catalog-ask", 1, ManyPublishers = true)]
+    private sealed record CatalogAsk(Guid RequestId) : IIntegrationEvent;
+
+    [IntegrationEvent("samples.catalog-ask", 1, ManyPublishers = true)]
+    private sealed record CatalogAskCopy(Guid RequestId) : IIntegrationEvent;
+
+    [IntegrationEvent("samples.catalog-ask", 1)]
+    private sealed record CatalogAskStrict(Guid RequestId) : IIntegrationEvent;
+
+    [IntegrationEvent("samples.catalog-ask", 1)]
+    private sealed record CatalogAskStrictCopy(Guid RequestId) : IIntegrationEvent;
 
     [IntegrationEvent("samples.order-placed", 2)]
     private sealed record OrderPlacedV2(Guid OrderId, string Product) : IIntegrationEvent;
