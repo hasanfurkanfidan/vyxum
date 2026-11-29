@@ -105,6 +105,13 @@ public static class PlatformServiceCollectionExtensions
         services.AddSingleton<IDatabaseBackups>(provider => provider.GetRequiredService<DatabaseBackups>());
         services.AddHostedService<NightlyBackupService>();
         services.AddUiStrings(BackupStrings.KeyPrefix, BackupStrings.ResourceManager);
+
+        // Support bundle (Settings > About): the host keeps recent warnings in memory because it writes no log files.
+        services.AddSingleton<RecentLogBuffer>();
+        services.AddSingleton<Microsoft.Extensions.Logging.ILoggerProvider>(provider => provider.GetRequiredService<RecentLogBuffer>());
+        services.AddSingleton<SupportInfoCollector>();
+        services.AddSingleton<SupportBundleBuilder>();
+        services.AddUiStrings(SupportStrings.KeyPrefix, SupportStrings.ResourceManager);
         services.AddSingleton<IModuleDatabaseInitializer, ModuleDatabaseInitializer>();
 
         services.TryAddSingleton(TimeProvider.System);

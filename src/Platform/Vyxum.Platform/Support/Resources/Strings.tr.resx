@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Destek paketi</value></data>
+  <data name="Lead" xml:space="preserve"><value>Bir sorun mu var ve bayiniz ayrıntı mı istiyor? Bir destek paketi oluşturun ve dosyayı ona gönderin.</value></data>
+  <data name="Contents" xml:space="preserve"><value>Pakette sürüm, ayarlar (parolalar ve anahtarlar çıkarılır), modüllerin, lisansın ve cihazların durumu ve son uyarılar bulunur. Tartım kaydı, ürün listesi ve veritabanı bulunmaz.</value></data>
+  <data name="Create" xml:space="preserve"><value>Destek paketi oluştur</value></data>
+  <data name="Creating" xml:space="preserve"><value>Oluşturuluyor…</value></data>
+  <data name="Created" xml:space="preserve"><value>Destek paketi {0} adıyla kaydedildi. Bu dosyayı bayinize gönderin.</value></data>
+  <data name="Failed" xml:space="preserve"><value>Destek paketi oluşturulamadı.</value></data>
+  <data name="RemoteNote" xml:space="preserve"><value>Destek paketi yalnızca Vyxum'un kurulu olduğu bilgisayarda oluşturulabilir.</value></data>
+  <data name="LocalOnly" xml:space="preserve"><value>Bu işlem yalnızca Vyxum'un kurulu olduğu bilgisayarda yapılabilir.</value></data>
+  <data name="NotAllowed" xml:space="preserve"><value>Destek paketi oluşturma yetkiniz yok.</value></data>
+</root>

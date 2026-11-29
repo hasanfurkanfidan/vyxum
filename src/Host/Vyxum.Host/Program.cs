@@ -73,6 +73,7 @@ app.MapVyxumUi();
 app.MapVyxumSetup();
 app.MapVyxumLicense();
 app.MapVyxumBackups();
+app.MapVyxumSupport();
 app.MapVyxumModules();
 app.MapVyxumGlossary();
 app.MapVyxumGuide();
