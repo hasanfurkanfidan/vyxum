@@ -63,6 +63,12 @@ internal sealed class ProductsTestApp : IAsyncDisposable
         return await action(scope.ServiceProvider.GetRequiredService<ProductService>());
     }
 
+    public async Task<T> WithImportAsync<T>(Func<ProductImportService, Task<T>> action)
+    {
+        await using var scope = _app.Services.CreateAsyncScope();
+        return await action(scope.ServiceProvider.GetRequiredService<ProductImportService>());
+    }
+
     public Task<List<OutboxMessage>> OutboxAsync() =>
         WithDbAsync(db => db.OutboxMessages.OrderBy(m => m.OccurredAt).ToListAsync(TestContext.Current.CancellationToken));
 

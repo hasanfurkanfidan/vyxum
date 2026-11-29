@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Vyxum.Platform.Abstractions;
 
 namespace Vyxum.Modules.Products;
@@ -33,7 +34,13 @@ public sealed class ProductsModule : IModule
         context.AddDbContext<ProductsDbContext>();
         context.AddEventHandler<ProductReceived, ProductReceivedHandler>();
         context.AddEventHandler<CatalogRequested, CatalogRequestedHandler>();
+        services.AddOptions<ProductImportOptions>()
+            .Bind(context.Configuration.GetSection(ProductImportOptions.SectionName))
+            .Validate(o => o.MaxFileBytes > 0, "Vyxum:Products:Import:MaxFileBytes must be positive.")
+            .Validate(o => o.MaxRows > 0, "Vyxum:Products:Import:MaxRows must be positive.")
+            .ValidateOnStart();
         services.AddScoped<ProductService>();
+        services.AddScoped<ProductImportService>();
         services.AddUiStrings(ProductsStrings.KeyPrefix, ProductsStrings.ResourceManager);
     }
 

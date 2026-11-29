@@ -298,7 +298,7 @@ public sealed class ProductService(ProductsDbContext db)
         return await SaveAsync(product, cancellationToken);
     }
 
-    private static ProductSaved ToSaved(Product product) => new(
+    internal static ProductSaved ToSaved(Product product) => new(
         product.Id, product.Code, product.Name, product.UnitPrice, product.PackageTare,
         product.ShelfLifeDays, product.BarcodePrefix, product.IsActive,
         product.TargetWeight, product.LowerTolerance, product.UpperTolerance, product.Ingredients,
@@ -362,7 +362,7 @@ public sealed class ProductService(ProductsDbContext db)
         return taken;
     }
 
-    private static void Apply(Product product, Values values, DateTime nowUtc)
+    internal static void Apply(Product product, Values values, DateTime nowUtc)
     {
         product.Code = values.Code;
         product.Name = values.Name;
@@ -381,7 +381,7 @@ public sealed class ProductService(ProductsDbContext db)
         product.UpdatedAtUtc = nowUtc;
     }
 
-    private static Values? Validate(ProductInput input, Dictionary<string, string[]> errors)
+    internal static Values? Validate(ProductInput input, Dictionary<string, string[]> errors)
     {
         var code = input.Code?.Trim() ?? string.Empty;
         if (code.Length == 0)
@@ -490,14 +490,14 @@ public sealed class ProductService(ProductsDbContext db)
 
     private static string? NullIfBlank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
-    private static string? Format(decimal? value) => value?.ToString("0.00######", CultureInfo.InvariantCulture);
+    internal static string? Format(decimal? value) => value?.ToString("0.00######", CultureInfo.InvariantCulture);
 
     private static ProductDto ToDto(Product p) => new(
         p.Id, p.Code, p.Name, Format(p.UnitPrice), Format(p.PackageTare), p.ShelfLifeDays,
         p.BarcodePrefix, p.Ingredients, Format(p.TargetWeight), Format(p.LowerTolerance), Format(p.UpperTolerance), p.IsActive, DateTime.SpecifyKind(p.UpdatedAtUtc, DateTimeKind.Utc),
         p.SaleUnit, Format(p.UnitCost), p.Barcode, p.LotTracking);
 
-    private sealed record Values(
+    internal sealed record Values(
         string Code,
         string Name,
         decimal? UnitPrice,

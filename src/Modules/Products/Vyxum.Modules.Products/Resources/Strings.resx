@@ -54,4 +54,62 @@
   <data name="Barcode" xml:space="preserve"><value>Barcode</value></data>
   <data name="LotTracking" xml:space="preserve"><value>Lot tracking</value></data>
   <data name="LotTrackingHint" xml:space="preserve"><value>This product is tracked by lot number.</value></data>
+  <data name="ImportColumnCode" xml:space="preserve"><value>PLU</value></data>
+  <data name="ImportColumnName" xml:space="preserve"><value>Product name</value></data>
+  <data name="ImportColumnSaleUnit" xml:space="preserve"><value>Sold by</value></data>
+  <data name="ImportColumnUnitPrice" xml:space="preserve"><value>Unit price per kg</value></data>
+  <data name="ImportColumnUnitCost" xml:space="preserve"><value>Unit cost per kg</value></data>
+  <data name="ImportColumnPackageTare" xml:space="preserve"><value>Package tare (kg)</value></data>
+  <data name="ImportColumnShelfLifeDays" xml:space="preserve"><value>Shelf life (days)</value></data>
+  <data name="ImportColumnTargetWeight" xml:space="preserve"><value>Target weight (kg)</value></data>
+  <data name="ImportColumnLowerTolerance" xml:space="preserve"><value>Lower tolerance (kg)</value></data>
+  <data name="ImportColumnUpperTolerance" xml:space="preserve"><value>Upper tolerance (kg)</value></data>
+  <data name="ImportColumnBarcode" xml:space="preserve"><value>Barcode</value></data>
+  <data name="ImportColumnBarcodePrefix" xml:space="preserve"><value>Barcode prefix</value></data>
+  <data name="ImportColumnLotTracking" xml:space="preserve"><value>Lot tracking</value></data>
+  <data name="ImportColumnIngredients" xml:space="preserve"><value>Ingredients</value></data>
+  <data name="ImportExampleName" xml:space="preserve"><value>Roasted cashew</value></data>
+  <data name="ImportExampleIngredients" xml:space="preserve"><value>Cashew*, salt</value></data>
+  <data name="ImportKg" xml:space="preserve"><value>kg</value></data>
+  <data name="ImportPiece" xml:space="preserve"><value>piece</value></data>
+  <data name="ImportYes" xml:space="preserve"><value>Yes</value></data>
+  <data name="ImportNo" xml:space="preserve"><value>No</value></data>
+  <data name="ImportNoFile" xml:space="preserve"><value>Choose an Excel (.xlsx) file.</value></data>
+  <data name="ImportNotXlsx" xml:space="preserve"><value>Choose a valid Excel (.xlsx) file; this file cannot be read.</value></data>
+  <data name="ImportTooLarge" xml:space="preserve"><value>Choose a smaller file.</value></data>
+  <data name="ImportTooManyRows" xml:space="preserve"><value>Split the file into smaller files; it has too many rows.</value></data>
+  <data name="ImportMissingColumns" xml:space="preserve"><value>Add the PLU and Product name columns to the first row.</value></data>
+  <data name="ImportConflict" xml:space="preserve"><value>Try again; another change took a PLU code at the same time.</value></data>
+  <data name="ImportDuplicateCode" xml:space="preserve"><value>Use each PLU code only once in the file.</value></data>
+  <data name="ImportInvalidSaleUnit" xml:space="preserve"><value>Enter kg or piece.</value></data>
+  <data name="ImportInvalidYesNo" xml:space="preserve"><value>Enter Yes or No.</value></data>
+  <data name="ImportButton" xml:space="preserve"><value>Import from Excel</value></data>
+  <data name="ImportTitle" xml:space="preserve"><value>Import products from Excel</value></data>
+  <data name="ImportIntro" xml:space="preserve"><value>Add or update many products at once from an Excel file. The first row holds the column names; only PLU and Product name are required.</value></data>
+  <data name="ImportDownloadTemplate" xml:space="preserve"><value>Download template</value></data>
+  <data name="ImportFile" xml:space="preserve"><value>Excel file (.xlsx)</value></data>
+  <data name="ImportUpdateExisting" xml:space="preserve"><value>Update existing products</value></data>
+  <data name="ImportUpdateHint" xml:space="preserve"><value>Products whose PLU already exists are left alone unless this is checked. Empty cells keep the current value.</value></data>
+  <data name="ImportReading" xml:space="preserve"><value>Reading the file</value></data>
+  <data name="ImportImporting" xml:space="preserve"><value>Importing</value></data>
+  <data name="ImportCountNew" xml:space="preserve"><value>New</value></data>
+  <data name="ImportCountUpdate" xml:space="preserve"><value>To update</value></data>
+  <data name="ImportCountUnchanged" xml:space="preserve"><value>Unchanged</value></data>
+  <data name="ImportCountSkipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="ImportCountErrors" xml:space="preserve"><value>With errors</value></data>
+  <data name="ImportColRow" xml:space="preserve"><value>Row</value></data>
+  <data name="ImportColStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="ImportStatusNew" xml:space="preserve"><value>New</value></data>
+  <data name="ImportStatusUpdate" xml:space="preserve"><value>Update</value></data>
+  <data name="ImportStatusUnchanged" xml:space="preserve"><value>Unchanged</value></data>
+  <data name="ImportStatusSkip" xml:space="preserve"><value>Skipped, exists</value></data>
+  <data name="ImportStatusError" xml:space="preserve"><value>Error</value></data>
+  <data name="ImportUnknownColumns" xml:space="preserve"><value>Ignored columns: {0}</value></data>
+  <data name="ImportAction" xml:space="preserve"><value>Import {0} products</value></data>
+  <data name="ImportNothing" xml:space="preserve"><value>There is nothing to import.</value></data>
+  <data name="ImportErrorsNote" xml:space="preserve"><value>Rows with errors are skipped; the others are imported.</value></data>
+  <data name="ImportDone" xml:space="preserve"><value>Import finished</value></data>
+  <data name="ImportResult" xml:space="preserve"><value>{0} added, {1} updated, {2} unchanged, {3} skipped, {4} with errors.</value></data>
+  <data name="ImportAnother" xml:space="preserve"><value>Import another file</value></data>
+  <data name="ImportClose" xml:space="preserve"><value>Close</value></data>
 </root>
