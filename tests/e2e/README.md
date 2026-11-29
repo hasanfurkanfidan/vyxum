@@ -90,7 +90,7 @@ Scenarios are in `scenarios/`. All of them share one server, in this order (`pla
 1. `setup`: `01-setup.spec.ts`, the wizard on the empty database. It adds the scale, the company and two products.
 2. `core`: `02-…` to `09-…` in file order, in Turkish. Later files may use what earlier ones made (the weighing
    scenario weighs the product the products scenario added); say so in the scenario's comment.
-3. `looks-…`: `looks.spec.ts` visits the main screens in English and on a 1280×800 touch panel. Add a new screen to its
+3. `looks-…`: `looks.spec.ts` visits the main screens in English, on a 1280×800 touch panel, in the dark appearance and in the large touch appearance (1280×800). Add a new screen to its
    list.
 4. `real-device`: `real-scale.spec.ts`, only with an installed Vyxum.
 
