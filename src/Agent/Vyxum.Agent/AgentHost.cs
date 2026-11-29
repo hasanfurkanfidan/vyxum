@@ -47,6 +47,13 @@ public static class AgentHost
             SharedSettingsFile.AddTo(builder.Configuration);
         }
 
+        if (!string.Equals(builder.Configuration["Vyxum:Logs:Enabled"], "false", StringComparison.OrdinalIgnoreCase))
+        {
+            // A plain rolling file agent-yyyyMMdd.log in the data directory, next to the web application's log.
+            var logOptions = Logging.FileLogOptions.FromConfiguration(builder.Configuration);
+            builder.Services.AddSingleton<Microsoft.Extensions.Logging.ILoggerProvider>(_ => new Logging.RollingFileLoggerProvider(logOptions));
+        }
+
         builder.Services.AddWindowsService(options => options.ServiceName = ServiceName);
         builder.Services.AddVyxumAgent(builder.Configuration);
         return builder;

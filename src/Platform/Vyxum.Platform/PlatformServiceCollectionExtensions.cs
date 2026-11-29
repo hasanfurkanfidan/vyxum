@@ -109,6 +109,14 @@ public static class PlatformServiceCollectionExtensions
         // Support bundle (Settings > About): the host keeps recent warnings in memory because it writes no log files.
         services.AddSingleton<RecentLogBuffer>();
         services.AddSingleton<Microsoft.Extensions.Logging.ILoggerProvider>(provider => provider.GetRequiredService<RecentLogBuffer>());
+
+        // A plain rolling log file in the data directory (support bundle picks it up). Off only with Vyxum:Logs:Enabled=false.
+        if (!string.Equals(configuration["Vyxum:Logs:Enabled"], "false", StringComparison.OrdinalIgnoreCase))
+        {
+            var logOptions = FileLogOptions.FromConfiguration(configuration, DatabaseSettings.GetDataDirectory(configuration));
+            services.AddSingleton<Microsoft.Extensions.Logging.ILoggerProvider>(_ => new RollingFileLoggerProvider(logOptions));
+        }
+
         services.AddSingleton<SupportInfoCollector>();
         services.AddSingleton<SupportBundleBuilder>();
         services.AddUiStrings(SupportStrings.KeyPrefix, SupportStrings.ResourceManager);
