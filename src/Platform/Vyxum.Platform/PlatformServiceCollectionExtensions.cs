@@ -40,6 +40,10 @@ public static class PlatformServiceCollectionExtensions
         // While registering, modules see what is installed; at run time the registry follows the license.
         var capabilities = new CapabilityRegistry(descriptors.Select(d => d.Manifest));
 
+        // Hosted services start in registration order. The database initializer is registered before any module so
+        // that no module's background work (or the license load) touches a table that is not created yet.
+        services.AddHostedService<ModuleDatabaseInitializerService>();
+
         // Modules only register services here; nothing is resolved, so validating afterwards
         // lets one exception report every problem, including those found during registration.
         foreach (var descriptor in descriptors)
@@ -82,7 +86,6 @@ public static class PlatformServiceCollectionExtensions
             provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<DatabaseBackups>>()));
         services.AddSingleton<IDatabaseBackups>(provider => provider.GetRequiredService<DatabaseBackups>());
         services.AddSingleton<IModuleDatabaseInitializer, ModuleDatabaseInitializer>();
-        services.AddHostedService<ModuleDatabaseInitializerService>();
 
         services.TryAddSingleton(TimeProvider.System);
 
