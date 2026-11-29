@@ -15,6 +15,15 @@
   --color-warning-text: #7a3800;    /* warning as text */
   --color-track: #e8ecef;           /* progress bar background */
 
+  /* Guide and practice */
+  --color-guide: #5b2fb8;
+  --color-on-guide: #ffffff;
+  --color-guide-bg: #f1ecfb;
+  --color-guide-glow: rgba(91, 47, 184, 0.2);
+  --text-guide: 22px;
+  --guide-arrow: 56px;
+  --guide-ring: 4px;
+
   /* Type */
   --font-ui: 'Instrument Sans', 'Segoe UI', Arial, sans-serif;
   --font-mono: 'JetBrains Mono', Consolas, monospace;
@@ -46,4 +55,18 @@
   --page-padding: 28px 36px 36px;
   --gap-page: 24px;
   --gap-columns: 36px;
+}
+
+/* Dark theme and large touch view: the screens switch them with these attributes on the root element. */
+:root[data-theme='dark'] {
+  --color-guide: #b79cff;
+  --color-on-guide: #140e22;
+  --color-guide-bg: #2b2340;
+  --color-guide-glow: rgba(183, 156, 255, 0.22);
+}
+
+:root[data-view='large'] {
+  --text-guide: 28px;
+  --guide-arrow: 72px;
+  --guide-ring: 6px;
 }

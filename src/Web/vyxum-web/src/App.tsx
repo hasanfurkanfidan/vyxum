@@ -17,6 +17,7 @@ import { Shell } from './shell/Shell';
 import { SetupWizard } from './pages/setup/SetupWizard';
 import { AboutPage } from './pages/settings/AboutPage';
 import { DevicesPage } from './pages/settings/DevicesPage';
+import { GuidePage } from './pages/settings/GuidePage';
 import { ModulesLicensePage } from './pages/settings/ModulesLicensePage';
 
 /**
@@ -103,6 +104,7 @@ function MainScreens() {
           }
         />
         <Route path={routes.settingsDevices} element={<DevicesPage />} />
+        <Route path={routes.settingsGuide} element={<GuidePage />} />
         <Route path={routes.settingsLicense} element={<ModulesLicensePage />} />
         <Route path={routes.settingsAbout} element={<AboutPage />} />
         <Route path={routes.glossary} element={<GlossaryPage />} />

@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { WeighingPanelProps } from '../sdk/slots';
 import { Link } from 'react-router-dom';
+import { GuideButton } from '../components/guide/GuideButton';
+import { GuideTarget } from '../components/guide/GuideTarget';
+import { PracticeBanner } from '../components/guide/PracticeBanner';
+import { practiceEmpty, PracticeScale } from '../components/guide/PracticeScale';
+import { useGuide } from '../components/guide/useGuide';
 import { TargetGauge } from '../components/weighing/TargetGauge';
 import { useCulture, useT } from '../i18n/I18nProvider';
 import { ApiError, RuleError, ruleErrorKey, ValidationError } from '../lib/api';
 import { formatDecimal, formatMoney, formatTime, formatWeight } from '../lib/format';
+import { weighingFlow } from '../lib/guide';
 import { targetView } from '../lib/target';
 import {
   createRecord,
@@ -32,6 +38,7 @@ import {
   amountOf,
   decimalToString,
   isKnownUnit,
+  isPositive,
   isZero,
   parseDecimal,
   subtract,
@@ -43,6 +50,7 @@ import { ModuleSlot } from '../shell/ModuleSlot';
 import { routes } from '../shell/navigation';
 import { PageHeader } from '../shell/PageHeader';
 import '../styles/weighing.css';
+import '../styles/guide.css';
 
 const searchDelayMs = 250;
 const recentTake = 5;
@@ -259,6 +267,9 @@ export function WeighingPage() {
 
   // Until a scale appears, ask again now and then (the agent may start after the screen).
   const noDevice = devicesStatus === 'ready' && devices !== null && devices.length === 0;
+  // Late-bound so the save above can tell the guide without the hook having to come first.
+  const guideCompletedRef = useRef<() => Promise<void>>(async () => undefined);
+  const guideCompleted = () => guideCompletedRef.current();
   useEffect(() => {
     if (!noDevice) return;
     const timer = setInterval(() => setDevicesTick((tick) => tick + 1), devicePollMs);
@@ -316,6 +327,12 @@ export function WeighingPage() {
   const [productsStatus, setProductsStatus] = useState<LoadStatus>('loading');
   const [productsTick, setProductsTick] = useState(0);
   const [product, setProduct] = useState<WeighingProduct | null>(null);
+  // The operator answered the product question, also with "no product"; the guide then moves on.
+  const [productAnswered, setProductAnswered] = useState(false);
+  const chooseProduct = (next: WeighingProduct | null) => {
+    setProduct(next);
+    setProductAnswered(true);
+  };
   useEffect(() => {
     if (!productsAvailable) return;
     const controller = new AbortController();
@@ -361,6 +378,12 @@ export function WeighingPage() {
     return () => controller.abort();
   }, [deviceId]);
 
+  // Practice: everything happens in the browser. The simulated weight replaces the live one when the practice scale
+  // is on, and nothing below calls a write API while it is on.
+  const [practiceOn, setPracticeOn] = useState(false);
+  const [practiceScaleOn, setPracticeScaleOn] = useState(false);
+  const [practiceWeight, setPracticeWeight] = useState<Decimal | null>(null);
+
   // Tare, messages, save and zero
   const [stationTare, setStationTare] = useState<StationTare | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -388,11 +411,32 @@ export function WeighingPage() {
 
   // The stream's latest snapshot of the selected device, or the one from the device list until it arrives.
   const current = live && live.deviceId === deviceId ? live : (devices?.find((d) => d.deviceId === deviceId) ?? null);
-  const weight = current?.lastWeight ?? null;
+  const practiceUnit = current?.lastWeight?.unit ?? current?.unit ?? 'g';
+  const weight: LiveWeight | null =
+    practiceOn && practiceScaleOn
+      ? {
+          deviceId: deviceId ?? '',
+          value: decimalToString(practiceWeight ?? practiceEmpty(practiceUnit)),
+          unit: practiceUnit,
+          state: 'Stable',
+          tare: null,
+          isNet: null,
+          timestamp: '',
+          receivedAt: '',
+        }
+      : (current?.lastWeight ?? null);
   const shown = preview(weight, product, stationTare);
-  const connected = current?.state === 'Connected' && !streamLost;
+  const connected = (current?.state === 'Connected' && !streamLost) || (practiceOn && practiceScaleOn);
   const stable = weight?.state === 'Stable' && weight.value !== null;
   const zeroSupported = current?.supportedCommands === undefined || current.supportedCommands.includes('Zero');
+
+  const endPractice = () => {
+    setPracticeOn(false);
+    setPracticeScaleOn(false);
+    setPracticeWeight(null);
+    setStationTare(null);
+    showNotice(null);
+  };
 
   const takeTare = () => {
     if (!weight || !stable || !shown.gross) return;
@@ -400,6 +444,13 @@ export function WeighingPage() {
   };
 
   const save = async (printLabel = false) => {
+    if (practiceOn) {
+      // Practice: the normal "saved" feedback, but no request is sent, nothing is printed and nothing is counted.
+      setStationTare(null);
+      if (practiceScaleOn) setPracticeWeight(null);
+      showNotice({ tone: 'positive', key: 'guide.PracticeSaved' }, savedNoticeMs);
+      return;
+    }
     if (savingRef.current || !deviceId) return;
     savingRef.current = true;
     setSaving(true);
@@ -423,6 +474,7 @@ export function WeighingPage() {
         setStationTare(null);
         setLastSaved({ id: record.id, number: record.number, deviceId: record.deviceId, productId: record.productId, printLabel });
         showNotice({ tone: 'positive', key: 'weighing.Saved', prefix: record.number }, savedNoticeMs);
+        void guideCompleted();
         break;
       } catch (error) {
         if (!mounted.current) break;
@@ -448,6 +500,12 @@ export function WeighingPage() {
   };
 
   const zero = async () => {
+    if (practiceOn) {
+      // Never send a command to the real scale while practicing.
+      setPracticeWeight(null);
+      showNotice({ tone: 'positive', key: 'weighing.ZeroDone' }, savedNoticeMs);
+      return;
+    }
     if (!deviceId || zeroing) return;
     setZeroing(true);
     try {
@@ -468,7 +526,11 @@ export function WeighingPage() {
   const unit = weight?.unit ?? null;
   const dash = '–';
   const withUnit = (value: Decimal | undefined): string =>
-    value === undefined ? dash : unit ? `${formatWeight(decimalToString(value), culture)} ${unit}` : formatWeight(decimalToString(value), culture);
+    value === undefined
+      ? dash
+      : unit
+        ? `${formatWeight(decimalToString(value), culture)} ${unit}`
+        : formatWeight(decimalToString(value), culture);
 
   // Package tare in kg, shown as it is when the scale's unit is unknown and it cannot be converted.
   const packageTareKg = product?.packageTare ? `${formatDecimal(product.packageTare, culture)} kg` : null;
@@ -476,6 +538,32 @@ export function WeighingPage() {
   const target = targetView(product, shown.net, unit);
   const amount =
     settings && price && shown.net && unit && isKnownUnit(unit) ? amountOf(shown.net, unit, price, settings.amountDecimals) : undefined;
+
+  // Guide step: 1 choose the product, 2 put it on the scale (until it is stable, above zero and, with a target, green),
+  // 3 save. Nothing to guide when there is no scale to read (and no practice scale).
+  const productChoiceOpen = productsAvailable && (products?.length ?? 0) > 0 && product === null && !productAnswered;
+  const readyToSave = stable && shown.net !== undefined && isPositive(shown.net) && (target === undefined || target.status === 'within');
+  let guideStep: number | null = null;
+  if (deviceId !== null) guideStep = productChoiceOpen ? 1 : readyToSave ? 3 : 2;
+  const guide = useGuide({ flow: weighingFlow, station: deviceId, step: guideStep, practice: practiceOn });
+  guideCompletedRef.current = guide.completed;
+  const practiceAvailable = guide.progress?.practiceEnabled === true;
+  const showPracticeScale = practiceOn && practiceScaleOn;
+  const guideTexts: Record<number, { title: string; hint?: string }> = {
+    1: { title: t('guide.StepProduct') },
+    2: showPracticeScale
+      ? { title: t('guide.StepPracticeScale'), hint: t('guide.StepPracticeScaleHint') }
+      : { title: t('guide.StepPlace'), hint: t('guide.StepPlaceHint') },
+    3: { title: t('guide.StepSave') },
+  };
+  const target2OnScale = showPracticeScale && guideStep === 2 && !readyToSave;
+  const guideFor = (step: number, onScale = false) => ({
+    mode: guide.mode,
+    current: guideStep === step && (step !== 2 || onScale === target2OnScale),
+    step,
+    title: guideTexts[step]?.title ?? '',
+    ...(guideTexts[step]?.hint ? { hint: guideTexts[step]?.hint } : {}),
+  });
 
   const eyebrowParts = [t('weighing.Title')];
   if (product) eyebrowParts.push(product.code);
@@ -515,6 +603,22 @@ export function WeighingPage() {
     );
   }
 
+  const guideButtons =
+    guide.progress && !practiceOn ? (
+      <GuideButton
+        guide={guide}
+        {...(practiceAvailable
+          ? {
+              onPractice: () => {
+                setPracticeScaleOn(guide.progress?.practiceScaleEnabled === true);
+                setPracticeWeight(null);
+                setPracticeOn(true);
+              },
+            }
+          : {})}
+      />
+    ) : null;
+
   const actions = (
     <div className="weighing__header-side">
       {devices && devices.length > 1 ? (
@@ -530,6 +634,7 @@ export function WeighingPage() {
         </label>
       ) : null}
       {deviceLine}
+      {guideButtons}
     </div>
   );
 
@@ -565,16 +670,18 @@ export function WeighingPage() {
     );
     liveBody = (
       <>
-        <div className="weighing__net-head">
-          <span className="weighing__net-label">{t('weighing.Net')}</span>
-          {stateWord}
-        </div>
-        <div className={`weighing__weight${connected ? '' : ' is-stale'}`} aria-live="off">
-          <output className="weighing__value" data-testid="live-net">
-            {shown.net ? formatWeight(decimalToString(shown.net), culture) : dash}
-          </output>
-          {unit ? <span className="weighing__unit">{unit}</span> : null}
-        </div>
+        <GuideTarget {...guideFor(2)} placement="bottom">
+          <div className="weighing__net-head">
+            <span className="weighing__net-label">{t('weighing.Net')}</span>
+            {stateWord}
+          </div>
+          <div className={`weighing__weight${connected ? '' : ' is-stale'}`} aria-live="off">
+            <output className="weighing__value" data-testid="live-net">
+              {shown.net ? formatWeight(decimalToString(shown.net), culture) : dash}
+            </output>
+            {unit ? <span className="weighing__unit">{unit}</span> : null}
+          </div>
+        </GuideTarget>
         {target && unit ? <TargetGauge view={target} unit={unit} net={shown.net} stale={!connected} /> : null}
         <div className="weighing__figures">
           <div className="weighing__figure">
@@ -605,7 +712,7 @@ export function WeighingPage() {
     );
   }
 
-  const hasDevice = deviceId !== null;
+  const hasDevice = deviceId !== null || practiceOn;
   const panelProps: WeighingPanelProps = {
     deviceId,
     productId: product?.id ?? null,
@@ -615,24 +722,30 @@ export function WeighingPage() {
     lastRecord: lastSaved && lastSaved.deviceId === deviceId ? lastSaved : null,
   };
   return (
-    <div className="page weighing">
+    <div className={`page weighing${practiceOn ? ' is-practice' : ''}`}>
       <PageHeader title={product?.name ?? t('weighing.Title')} eyebrow={eyebrowParts.join(' / ')} actions={actions} />
+      {practiceOn ? <PracticeBanner onEnd={endPractice} /> : null}
 
       <div className="weighing__body">
         <section className="section weighing__live" aria-label={t('weighing.LiveWeight')}>
-          <ModuleSlot<WeighingPanelProps> name="weighing.panel" className="weighing__slot" props={panelProps} />
+          {practiceOn ? null : <ModuleSlot<WeighingPanelProps> name="weighing.panel" className="weighing__slot" props={panelProps} />}
           {liveBody}
 
           <div className="weighing__buttons">
-            <button
-              type="button"
-              className="button button--primary button--operator weighing__save"
-              disabled={!hasDevice || saving}
-              onClick={() => void save()}
-            >
-              {t('weighing.SaveRecord')}
-            </button>
-            {settings.canPrintLabel ? (
+            <GuideTarget {...guideFor(3)} placement="bottom" className="weighing__save-wrap">
+              <button
+                type="button"
+                className="button button--primary button--operator weighing__save"
+                disabled={!hasDevice || saving}
+                onClick={() => {
+                  if (guideStep !== null && guideStep < 3) guide.pressClosed();
+                  void save();
+                }}
+              >
+                {t('weighing.SaveRecord')}
+              </button>
+            </GuideTarget>
+            {settings.canPrintLabel && !practiceOn ? (
               <button type="button" className="button button--operator" disabled={!hasDevice || saving} onClick={() => void save(true)}>
                 {t('weighing.SaveAndPrint')}
               </button>
@@ -699,36 +812,44 @@ export function WeighingPage() {
                   </button>
                 </div>
               ) : (
-                <div className="weighing__product-list" aria-busy={productsStatus === 'loading'}>
-                  <button
-                    type="button"
-                    className={`weighing__product${product === null ? ' is-selected' : ''}`}
-                    aria-pressed={product === null}
-                    onClick={() => setProduct(null)}
-                  >
-                    <span className="weighing__product-code">{dash}</span>
-                    <span>{t('weighing.NoProduct')}</span>
-                    <span />
-                  </button>
-                  {(products ?? []).map((p) => {
-                    const selected = product?.id === p.id;
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        className={`weighing__product${selected ? ' is-selected' : ''}`}
-                        aria-pressed={selected}
-                        onClick={() => setProduct(p)}
-                      >
-                        <span className="weighing__product-code">{p.code}</span>
-                        <span className="weighing__product-name">{p.name}</span>
-                        <span className="weighing__product-price">{p.unitPrice ? formatDecimal(p.unitPrice, culture) : ''}</span>
-                      </button>
-                    );
-                  })}
-                </div>
+                <GuideTarget {...guideFor(1)} placement="top">
+                  <div className="weighing__product-list" aria-busy={productsStatus === 'loading'}>
+                    <button
+                      type="button"
+                      className={`weighing__product${product === null ? ' is-selected' : ''}`}
+                      aria-pressed={product === null}
+                      onClick={() => chooseProduct(null)}
+                    >
+                      <span className="weighing__product-code">{dash}</span>
+                      <span>{t('weighing.NoProduct')}</span>
+                      <span />
+                    </button>
+                    {(products ?? []).map((p) => {
+                      const selected = product?.id === p.id;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          className={`weighing__product${selected ? ' is-selected' : ''}`}
+                          aria-pressed={selected}
+                          onClick={() => chooseProduct(p)}
+                        >
+                          <span className="weighing__product-code">{p.code}</span>
+                          <span className="weighing__product-name">{p.name}</span>
+                          <span className="weighing__product-price">{p.unitPrice ? formatDecimal(p.unitPrice, culture) : ''}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </GuideTarget>
               )}
             </section>
+          ) : null}
+
+          {showPracticeScale ? (
+            <GuideTarget {...guideFor(2, true)} placement="top">
+              <PracticeScale value={practiceWeight ?? practiceEmpty(practiceUnit)} unit={practiceUnit} onChange={setPracticeWeight} />
+            </GuideTarget>
           ) : null}
 
           <section className="section weighing__recent" aria-label={t('weighing.RecentRecords')}>
@@ -747,7 +868,9 @@ export function WeighingPage() {
                     <span className="weighing__recent-time">{formatTime(r.createdAt, culture)}</span>
                     <span className="weighing__recent-name">
                       {r.productName ?? t('weighing.NoProduct')}
-                      {r.status === 'Cancelled' ? <span className="state--warning weighing__recent-flag">{t('weighing.Cancelled')}</span> : null}
+                      {r.status === 'Cancelled' ? (
+                        <span className="state--warning weighing__recent-flag">{t('weighing.Cancelled')}</span>
+                      ) : null}
                     </span>
                     <span className="weighing__recent-net">
                       {r.unit ? `${formatWeight(r.net, culture)} ${r.unit}` : formatWeight(r.net, culture)}

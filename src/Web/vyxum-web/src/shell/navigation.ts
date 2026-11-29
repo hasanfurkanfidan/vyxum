@@ -30,6 +30,7 @@ export const routes = {
   setupTurkish: '/kurulum',
   /** Settings screens of the platform. */
   settingsDevices: '/settings/devices',
+  settingsGuide: '/settings/guide',
   settingsAbout: '/settings/about',
   /** Modules and license settings. */
   settingsLicense: '/settings/license',
@@ -63,6 +64,7 @@ export const navGroups: readonly NavGroup[] = [
     labelKey: 'setup.Settings',
     items: [
       { labelKey: 'devices.Title', path: routes.settingsDevices },
+      { labelKey: 'guide.SettingsTitle', path: routes.settingsGuide },
       { labelKey: 'license.Title', path: routes.settingsLicense },
       { labelKey: 'setup.AboutTitle', path: routes.settingsAbout },
     ],
