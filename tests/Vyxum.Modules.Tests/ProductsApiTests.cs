@@ -459,6 +459,6 @@ public class ProductsApiTests
         ProductsStrings.Get("UpperTolerance", english).ShouldBe("Upper tolerance (kg)");
         ProductsStrings.Get("Title", english).ShouldBe("Product cards");
         ProductsStrings.Get("Title", turkish).ShouldBe("Ürün kartları");
-        ProductsStrings.Get("SearchPlaceholder", turkish).ShouldBe("PLU ya da ad");
+        ProductsStrings.Get("SearchPlaceholder", turkish).ShouldBe("PLU, barkod veya ad");
     }
 }

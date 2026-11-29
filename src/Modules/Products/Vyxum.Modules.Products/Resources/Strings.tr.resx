@@ -40,7 +40,7 @@
   <data name="Saved" xml:space="preserve"><value>Kaydedildi</value></data>
   <data name="NewProduct" xml:space="preserve"><value>Yeni ürün</value></data>
   <data name="Empty" xml:space="preserve"><value>Henüz ürün yok</value></data>
-  <data name="SearchPlaceholder" xml:space="preserve"><value>PLU ya da ad</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>PLU, barkod veya ad</value></data>
   <data name="ModuleName" xml:space="preserve"><value>Ürünler</value></data>
   <data name="PermissionEdit" xml:space="preserve"><value>Ürün kartlarını ekler ve değiştirir</value></data>
   <data name="NotAllowed" xml:space="preserve"><value>Bunun için yetkiniz yok.</value></data>
