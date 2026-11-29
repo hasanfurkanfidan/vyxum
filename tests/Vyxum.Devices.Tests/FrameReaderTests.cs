@@ -190,10 +190,14 @@ public class FrameReaderTests
         var transport = new FakeTransport();
         transport.Push("stale");
         var reader = new FrameReader(transport);
-        using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(Ct))
+        using (var cts = CancellationTokenSource.CreateLinkedTokenSource(Ct))
         {
-            timeout.CancelAfter(TimeSpan.FromMilliseconds(20));
-            await Should.ThrowAsync<OperationCanceledException>(async () => await reader.ReadLineAsync(timeout.Token));
+            // The fake transport completes synchronously when data is queued, so the reader has
+            // already taken "stale" into its partial frame and now waits for more input.
+            var pending = reader.ReadLineAsync(cts.Token).AsTask();
+            pending.IsCompleted.ShouldBeFalse();
+            await cts.CancelAsync();
+            await Should.ThrowAsync<OperationCanceledException>(() => pending);
         }
 
         reader.Reset();
