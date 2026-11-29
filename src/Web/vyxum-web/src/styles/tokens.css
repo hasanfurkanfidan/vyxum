@@ -14,6 +14,8 @@
   --color-warning: #a14a00;         /* unstable, waiting, cancelled (borders, marks) */
   --color-warning-text: #7a3800;    /* warning as text */
   --color-track: #e8ecef;           /* progress bar background */
+  --color-highlight: #fff1b8;       /* search match mark */
+  --color-overlay: rgba(16, 24, 32, 0.4); /* dim layer behind dialogs */
 
   /* Guide and practice */
   --color-guide: #5b2fb8;
@@ -29,6 +31,7 @@
   --font-mono: 'JetBrains Mono', Consolas, monospace;
   --text-body: 15px;
   --text-small: 14px;
+  --text-button: 17px;
   --text-label: 13px;
   --text-eyebrow: 12px;
   --text-caption: 11px;             /* table headers and menu groups, upper case, mono */
@@ -48,6 +51,8 @@
   /* Controls */
   --control-height: 44px;
   --control-height-operator: 56px;
+  --row-height: 46px;               /* table and list rows */
+  --bar-height: 10px;               /* target gauge */
   --focus-ring: 2px solid var(--color-accent);
 
   /* Layout */
@@ -57,8 +62,24 @@
   --gap-columns: 36px;
 }
 
-/* Dark theme and large touch view: the screens switch them with these attributes on the root element. */
+/* Dark theme and large touch view: the screens switch them with these attributes on the root element.
+   Dark changes colors only. Large touch keeps the light colors and enlarges text and controls. */
 :root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #161b20;
+  --color-surface: #1f262d;
+  --color-ink: #e8edf0;
+  --color-ink-muted: #a9b4bd;
+  --color-line: #36414b;
+  --color-accent: #6fb3d2;
+  --color-on-accent: #0e1215;
+  --color-accent-bg: #1f3440;
+  --color-positive: #5bd68a;
+  --color-warning: #ffb000;
+  --color-warning-text: #ffb000;
+  --color-track: #2a333b;
+  --color-highlight: #5a4a12;
+  --color-overlay: rgba(0, 0, 0, 0.6);
   --color-guide: #b79cff;
   --color-on-guide: #140e22;
   --color-guide-bg: #2b2340;
@@ -66,6 +87,20 @@
 }
 
 :root[data-view='large'] {
+  --text-body: 18px;
+  --text-small: 17px;
+  --text-label: 15px;
+  --text-eyebrow: 14px;
+  --text-caption: 13px;
+  --text-button: 21px;
+  --text-page-title: 40px;
+  --text-operator-title: 36px;
+  --text-live-weight: clamp(96px, 16vw, 200px);
+  --control-height: 56px;
+  --control-height-operator: 76px;
+  --row-height: 64px;
+  --bar-height: 18px;
+  --sidebar-basis: 232px;
   --text-guide: 28px;
   --guide-arrow: 72px;
   --guide-ring: 6px;

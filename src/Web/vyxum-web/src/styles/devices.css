@@ -68,7 +68,7 @@
 }
 
 .scale-flow__button {
-  min-height: 46px;
+  min-height: var(--row-height);
   padding: 0 18px;
 }
 

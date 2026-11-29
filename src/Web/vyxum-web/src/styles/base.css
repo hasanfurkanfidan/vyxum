@@ -151,7 +151,7 @@ button:disabled {
 .button--operator {
   min-height: var(--control-height-operator);
   padding: 0 18px;
-  font-size: 17px;
+  font-size: var(--text-button);
 }
 
 .button:disabled {
