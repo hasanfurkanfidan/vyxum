@@ -541,7 +541,9 @@ export function WeighingPage() {
 
   // Guide step: 1 choose the product, 2 put it on the scale (until it is stable, above zero and, with a target, green),
   // 3 save. Nothing to guide when there is no scale to read (and no practice scale).
-  const productChoiceOpen = productsAvailable && (products?.length ?? 0) > 0 && product === null && !productAnswered;
+  // The practice scale needs no product, so practice with it starts at the scale.
+  const productChoiceOpen =
+    productsAvailable && (products?.length ?? 0) > 0 && product === null && !productAnswered && !(practiceOn && practiceScaleOn);
   const readyToSave = stable && shown.net !== undefined && isPositive(shown.net) && (target === undefined || target.status === 'within');
   let guideStep: number | null = null;
   if (deviceId !== null) guideStep = productChoiceOpen ? 1 : readyToSave ? 3 : 2;

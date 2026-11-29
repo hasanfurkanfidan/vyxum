@@ -269,6 +269,16 @@ describe('practice on the weighing screen', () => {
     expect(screen.getByText('Ürün yerine bu tuşlar')).toBeInTheDocument();
   });
 
+  it('starts at the practice scale without asking for a product', async () => {
+    guideSetup('off');
+    const user = userEvent.setup();
+    renderWeighing();
+    await ready();
+    await user.click(await screen.findByRole('button', { name: 'Alıştırma' }));
+    expect(await screen.findByText('Buraya basarak koyun')).toBeInTheDocument();
+    expect(screen.queryByText('Ürüne dokunun')).not.toBeInTheDocument();
+  });
+
   it('is offered only when the server allows it', async () => {
     guideSetup('off', { extra: { practiceEnabled: false } });
     renderWeighing();
