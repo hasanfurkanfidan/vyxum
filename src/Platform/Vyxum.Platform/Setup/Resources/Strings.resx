@@ -66,7 +66,7 @@
   <data name="AboutDatabase" xml:space="preserve"><value>Database</value></data>
   <data name="AboutSqlite" xml:space="preserve"><value>This computer (SQLite)</value></data>
   <data name="AboutSqlServer" xml:space="preserve"><value>SQL Server</value></data>
-  <data name="AboutSqlServerBackup" xml:space="preserve"><value>Backups of a SQL Server database are taken by your database administrator.</value></data>
+  <data name="AboutSqlServerBackup" xml:space="preserve"><value>Vyxum also backs up this database every night. Your database administrator should keep their own backups too.</value></data>
   <data name="AboutDataFolder" xml:space="preserve"><value>Data folder</value></data>
   <data name="AboutLastBackup" xml:space="preserve"><value>Last backup</value></data>
   <data name="AboutNoBackup" xml:space="preserve"><value>No backup has been taken yet.</value></data>

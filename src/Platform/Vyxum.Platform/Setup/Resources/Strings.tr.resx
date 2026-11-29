@@ -66,7 +66,7 @@
   <data name="AboutDatabase" xml:space="preserve"><value>Veritabanı</value></data>
   <data name="AboutSqlite" xml:space="preserve"><value>Bu bilgisayar (SQLite)</value></data>
   <data name="AboutSqlServer" xml:space="preserve"><value>SQL Server</value></data>
-  <data name="AboutSqlServerBackup" xml:space="preserve"><value>SQL Server veritabanının yedeğini veritabanı yöneticiniz alır.</value></data>
+  <data name="AboutSqlServerBackup" xml:space="preserve"><value>Vyxum bu veritabanını her gece de yedekler. Veritabanı yöneticiniz kendi yedeklerini de almalıdır.</value></data>
   <data name="AboutDataFolder" xml:space="preserve"><value>Veri klasörü</value></data>
   <data name="AboutLastBackup" xml:space="preserve"><value>Son yedek</value></data>
   <data name="AboutNoBackup" xml:space="preserve"><value>Henüz yedek alınmadı.</value></data>

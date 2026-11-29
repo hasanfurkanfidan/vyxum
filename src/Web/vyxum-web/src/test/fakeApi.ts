@@ -2,6 +2,7 @@
 import { vi } from 'vitest';
 import type { UiContact, UiLicense, UiModule, UiModules } from '../lib/api';
 import type { LicenseState } from '../lib/license';
+import type { BackupList } from '../lib/backups';
 import type { SetupStatus } from '../lib/setup';
 import { readCultureCookie } from '../lib/culture';
 
@@ -17,6 +18,51 @@ export function jsonResponse(body: unknown, status = 200): Response {
 /** Sample strings per culture, as the host would merge them from the resource files. */
 export const sampleStrings: Record<'tr' | 'en', Record<string, string>> = {
   tr: {
+    'backup.Title': 'Yedekler',
+    'backup.Lead': 'Vyxum kayıtlarınızı her gece kopyalar ve en yeni kopyaları burada tutar. Bunlardan herhangi birine geri dönebilirsiniz.',
+    'backup.NightlyOn': 'Her gece saat {0} otomatik yedek alınır. En yeni {1} yedek saklanır.',
+    'backup.NightlyOff': 'Gece otomatik yedeği kapalı.',
+    'backup.LastNightlyOk': 'Son otomatik yedek: {0}',
+    'backup.LastNightlyFailed': 'Son otomatik yedek {0} tarihinde alınamadı: {1}',
+    'backup.NoNightlyYet': 'Henüz otomatik yedek alınmadı.',
+    'backup.NoBackups': 'Henüz yedek yok.',
+    'backup.BackUpNow': 'Şimdi yedekle',
+    'backup.BackingUp': 'Yedekleniyor…',
+    'backup.BackedUp': 'Yedek alındı.',
+    'backup.ColumnTime': 'Zaman',
+    'backup.ColumnReason': 'Neden',
+    'backup.ColumnSize': 'Boyut',
+    'backup.Reason.nightly': 'Gece otomatik',
+    'backup.Reason.manual': 'Elle alındı',
+    'backup.Reason.migration': 'Güncelleme öncesi',
+    'backup.Reason.beforerestore': 'Geri yükleme öncesi',
+    'backup.Reason.other': 'Diğer',
+    'backup.Restore': 'Geri yükle',
+    'backup.RestoreTitle': 'Bu yedek geri yüklensin mi?',
+    'backup.RestoreWarning': '{0} tarihinden sonra yapılan tüm değişiklikler kaybolacak.',
+    'backup.RestoreSafety': 'Önce şu anki verinin yedeği alınır; böylece bu işlem geri alınabilir.',
+    'backup.RestoreConfirmLabel': 'Bu yedekten sonra yapılan değişikliklerin kaybolacağını anlıyorum.',
+    'backup.RestoreAction': 'Bu yedeği geri yükle',
+    'backup.Cancel': 'Vazgeç',
+    'backup.Restoring': 'Geri yükleniyor…',
+    'backup.RestoreDone': 'Yedek geri yüklendi. Sayfa yeniden yüklenecek.',
+    'backup.RestoreFailed': 'Yedek geri yüklenemedi.',
+    'backup.RemoteNote': 'Yedek almak ve geri yüklemek yalnızca Vyxum\'un kurulu olduğu bilgisayarda yapılabilir.',
+    'backup.LoadFailed': 'Yedekler yüklenemedi.',
+    'backup.SqlServerLocation': 'SQL Server yedeklerini SQL Server bilgisayarında şu klasöre yazar: {0}',
+    'backup.Folder': 'Yedek klasörü: {0}',
+    'backup.LocalOnly': 'Bu işlem yalnızca Vyxum\'un kurulu olduğu bilgisayarda yapılabilir.',
+    'backup.NotAllowed': 'Yedekleri yönetme yetkiniz yok.',
+    'backup.ConfirmationRequired': 'Önce geri yüklemeyi onaylayın.',
+    'backup.NotFound': 'Bu yedek artık yok.',
+    'backup.Invalid': 'Bu yedek bozuk ya da bir Vyxum yedeği değil, bu yüzden geri yüklenmedi. Hiçbir şey değişmedi.',
+    'backup.BeforeRestoreFailed': 'Şu anki verinin yedeği alınamadı, bu yüzden hiçbir şey geri yüklenmedi.',
+    'backup.NothingToBackUp': 'Yedeklenecek veritabanı henüz yok.',
+    'backup.Failed': 'Yedek alınamadı. Ayrıntı için Vyxum günlüğüne bakın.',
+    'backup.RestoreInterrupted': 'Geri yükleme tamamlanamadı. Veritabanını kontrol edin, sonra yeniden deneyin ya da ondan önce alınan yedeği geri yükleyin.',
+    'backup.SqlServerNoPermission': 'SQL Server isteği reddetti. SQL Server girişinin bu veritabanını yedekleme ve geri yükleme izni olmalı.',
+    'backup.SqlServerPathNotWritable': 'SQL Server yedek klasörünü kullanamadı. Klasörün var olduğunu ve SQL Server hizmet hesabının oraya yazabildiğini kontrol edin.',
+    'backup.SqlServerNoDirectory': 'SQL Server yedek klasörünü bildirmedi. Veritabanı yöneticinizden Vyxum:Backup:SqlServerDirectory ayarını yapmasını isteyin.',
     'shell.ModuleLicenseRequired': 'Bu modül için lisans gerekiyor.',
     'shell.ModuleLicenseRequiredHint': 'Bu modülü içeren bir lisans dosyası yükleyin.',
     'shell.ModuleLicenseSettings': 'Lisans ayarlarını aç',
@@ -498,7 +544,7 @@ export const sampleStrings: Record<'tr' | 'en', Record<string, string>> = {
     'setup.AboutDatabase': 'Veritabanı',
     'setup.AboutSqlite': 'Bu bilgisayar (SQLite)',
     'setup.AboutSqlServer': 'SQL Server',
-    'setup.AboutSqlServerBackup': 'SQL Server veritabanının yedeğini veritabanı yöneticiniz alır.',
+    'setup.AboutSqlServerBackup': 'Vyxum bu veritabanını her gece de yedekler. Veritabanı yöneticiniz kendi yedeklerini de almalıdır.',
     'setup.AboutDataFolder': 'Veri klasörü',
     'setup.AboutLastBackup': 'Son yedek',
     'setup.AboutNoBackup': 'Henüz yedek alınmadı.',
@@ -610,6 +656,51 @@ export const sampleStrings: Record<'tr' | 'en', Record<string, string>> = {
     'devices.DiscoveryFailed': 'Arama tamamlanamadı. Yeniden deneyin.',
   },
   en: {
+    'backup.Title': 'Backups',
+    'backup.Lead': 'Vyxum copies your records every night and keeps the newest copies here. You can go back to any of them.',
+    'backup.NightlyOn': 'Automatic backup every night at {0}. The newest {1} backups are kept.',
+    'backup.NightlyOff': 'Automatic nightly backup is turned off.',
+    'backup.LastNightlyOk': 'Last automatic backup: {0}',
+    'backup.LastNightlyFailed': 'The last automatic backup failed at {0}: {1}',
+    'backup.NoNightlyYet': 'No automatic backup has been taken yet.',
+    'backup.NoBackups': 'There are no backups yet.',
+    'backup.BackUpNow': 'Back up now',
+    'backup.BackingUp': 'Backing up…',
+    'backup.BackedUp': 'The backup was taken.',
+    'backup.ColumnTime': 'Time',
+    'backup.ColumnReason': 'Reason',
+    'backup.ColumnSize': 'Size',
+    'backup.Reason.nightly': 'Nightly',
+    'backup.Reason.manual': 'Back up now',
+    'backup.Reason.migration': 'Before an update',
+    'backup.Reason.beforerestore': 'Before a restore',
+    'backup.Reason.other': 'Other',
+    'backup.Restore': 'Restore',
+    'backup.RestoreTitle': 'Restore this backup?',
+    'backup.RestoreWarning': 'All changes made after {0} will be lost.',
+    'backup.RestoreSafety': 'A backup of the current data is taken first, so this can be undone.',
+    'backup.RestoreConfirmLabel': 'I understand that changes made after this backup will be lost.',
+    'backup.RestoreAction': 'Restore this backup',
+    'backup.Cancel': 'Cancel',
+    'backup.Restoring': 'Restoring…',
+    'backup.RestoreDone': 'The backup was restored. The page will reload.',
+    'backup.RestoreFailed': 'The backup could not be restored.',
+    'backup.RemoteNote': 'Backups can only be taken and restored on the computer where Vyxum is installed.',
+    'backup.LoadFailed': 'The backups could not be loaded.',
+    'backup.SqlServerLocation': 'SQL Server writes its backups on the SQL Server computer, in: {0}',
+    'backup.Folder': 'Backup folder: {0}',
+    'backup.LocalOnly': 'This can only be done on the computer where Vyxum is installed.',
+    'backup.NotAllowed': 'You are not allowed to manage backups.',
+    'backup.ConfirmationRequired': 'Confirm the restore first.',
+    'backup.NotFound': 'This backup no longer exists.',
+    'backup.Invalid': 'This backup is damaged or is not a Vyxum backup, so it was not restored. Nothing was changed.',
+    'backup.BeforeRestoreFailed': 'A backup of the current data could not be taken, so nothing was restored.',
+    'backup.NothingToBackUp': 'There is no database to back up yet.',
+    'backup.Failed': 'The backup failed. See the Vyxum log for details.',
+    'backup.RestoreInterrupted': 'The restore did not finish. Check the database, then try again or restore the backup taken before it.',
+    'backup.SqlServerNoPermission': 'SQL Server refused the request. The SQL Server login needs permission to back up and restore this database.',
+    'backup.SqlServerPathNotWritable': 'SQL Server could not use the backup folder. Check that the folder exists and that the SQL Server service account can write to it.',
+    'backup.SqlServerNoDirectory': 'SQL Server did not tell its backup folder. Ask your database administrator to set Vyxum:Backup:SqlServerDirectory.',
     'shell.ModuleLicenseRequired': 'This module needs a license.',
     'shell.ModuleLicenseRequiredHint': 'Load a license file that includes this module.',
     'shell.ModuleLicenseSettings': 'Open license settings',
@@ -1091,7 +1182,7 @@ export const sampleStrings: Record<'tr' | 'en', Record<string, string>> = {
     'setup.AboutDatabase': 'Database',
     'setup.AboutSqlite': 'This computer (SQLite)',
     'setup.AboutSqlServer': 'SQL Server',
-    'setup.AboutSqlServerBackup': 'Backups of a SQL Server database are taken by your database administrator.',
+    'setup.AboutSqlServerBackup': 'Vyxum also backs up this database every night. Your database administrator should keep their own backups too.',
     'setup.AboutDataFolder': 'Data folder',
     'setup.AboutLastBackup': 'Last backup',
     'setup.AboutNoBackup': 'No backup has been taken yet.',
@@ -1276,6 +1367,19 @@ export function setupStatus(change: Partial<SetupStatus> = {}): SetupStatus {
   };
 }
 
+export function backupList(change: Partial<BackupList> = {}): BackupList {
+  return {
+    canManage: true,
+    provider: 'Sqlite',
+    directory: 'C:/ProgramData/Vyxum/backups',
+    sqlServerDirectory: null,
+    nightly: { enabled: true, time: '02:00', keepCount: 14 },
+    lastNightly: null,
+    backups: [],
+    ...change,
+  };
+}
+
 /** Display names the host would resolve for the built-in modules (current language: Turkish). */
 const moduleNames: Record<string, string> = { weighing: 'Tartım', products: 'Ürünler' };
 
@@ -1292,6 +1396,7 @@ export function installFakeApi(options: FakeApiOptions = {}) {
   const routes: Record<string, FakeHandler> = {
     'GET /api/ui/modules': () => jsonResponse(modules),
     'GET /api/setup/status': () => jsonResponse(setupStatus()),
+    'GET /api/backups': () => jsonResponse(backupList()),
     'GET /api/ui/strings': () => {
       const culture = readCultureCookie() ?? 'tr';
       return jsonResponse({ culture, strings: sampleStrings[culture] });

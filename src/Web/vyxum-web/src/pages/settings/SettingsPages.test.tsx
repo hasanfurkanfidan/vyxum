@@ -220,7 +220,7 @@ describe('settings > about', () => {
     renderApp('/settings/about');
 
     expect(await screen.findByText('SQL Server')).toBeInTheDocument();
-    expect(screen.getByText('SQL Server veritabanının yedeğini veritabanı yöneticiniz alır.')).toBeInTheDocument();
+    expect(screen.getByText('Vyxum bu veritabanını her gece de yedekler. Veritabanı yöneticiniz kendi yedeklerini de almalıdır.')).toBeInTheDocument();
     expect(screen.queryByText('Son yedek')).not.toBeInTheDocument();
     expect(screen.queryByText('Veri klasörü')).not.toBeInTheDocument();
   });

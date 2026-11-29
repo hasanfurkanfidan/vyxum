@@ -1,0 +1,113 @@
+/* Backups section of Settings > About, and its restore dialog. Colors come only from the theme tokens. */
+.backups {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.backups__line {
+  max-width: 70ch;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.backups__line--failed {
+  color: var(--color-warning-text);
+}
+
+.backups__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.backups__done {
+  color: var(--color-positive);
+  font-size: var(--text-small);
+}
+
+.backups__scroll {
+  overflow-x: auto;
+  border-top: var(--rule-section);
+}
+
+.backups__table {
+  min-width: 480px;
+}
+
+.backups__table th:first-child,
+.backups__table td:first-child {
+  padding-left: 0;
+}
+
+.backups__restore {
+  text-align: right;
+}
+
+.backups__button {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: var(--text-small);
+}
+
+/* Restore dialog: a plain panel over a flat tint, no shadow. */
+.backups-dialog__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 64px 36px;
+  background: var(--color-overlay);
+}
+
+.backups-dialog {
+  width: min(560px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  padding: 20px 24px 24px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: var(--rule-section);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.backups-dialog__title {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: var(--tracking-title);
+}
+
+.backups-dialog__backup {
+  font-size: var(--text-label);
+  color: var(--color-ink-muted);
+}
+
+.backups-dialog__warning {
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--color-warning-text);
+}
+
+.backups-dialog__text {
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
+.backups-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 760px) {
+  .backups-dialog__backdrop {
+    padding: 16px;
+  }
+}
