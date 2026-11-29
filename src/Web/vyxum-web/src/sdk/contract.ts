@@ -10,8 +10,33 @@
  * (see MODULE_SLOTS). The application knows the places, never the modules that fill them.
  * Version 4: the guide parts of the application's own screens: `GuideTarget`, `GuideButton`, `PracticeBanner` and
  * `useGuide` (the guide API at /api/guide is plain `apiGet` and `apiPost` for a module that needs more).
+ * Version 5: `register` may return `help`: guides for the "How to use" page (see HELP_PICTURES for the built-in pictures).
  */
-export const SDK_VERSION = 4;
+export const SDK_VERSION = 5;
+
+/**
+ * Names of the built-in pictures a module's help guide or step may use (SDK 5). Any other value is read as the URL of
+ * an image, for example `host.assetUrl('step1.svg')`.
+ */
+export const HELP_PICTURES = [
+  'scale',
+  'box',
+  'save',
+  'list',
+  'calendar',
+  'excel',
+  'cancel',
+  'plus',
+  'keyboard',
+  'settings',
+  'cable',
+  'warning',
+  'file',
+  'check',
+  'touch',
+  'search',
+  'wait',
+] as const;
 
 /**
  * The named places of the application's screens that modules may fill (SDK 3). Each slot documents the props its

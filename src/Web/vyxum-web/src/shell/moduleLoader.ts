@@ -53,6 +53,28 @@ export interface ModuleSlotDefinition {
   capability?: string;
 }
 
+/** SDK 5: one step of a help guide. */
+export interface ModuleHelpStep {
+  /** Resource key of the one short sentence. */
+  textKey: string;
+  /** A built-in picture (`HELP_PICTURES`) or the URL of an image (for example `host.assetUrl('a.svg')`). */
+  picture?: string;
+}
+
+/** SDK 5: a guide for the "How to use" page. */
+export interface ModuleHelpDefinition {
+  /** Unique within the module; the guide's address id is `{moduleId}.{id}`. */
+  id: string;
+  /** Resource key of the guide's title. */
+  titleKey: string;
+  picture?: string;
+  steps: ModuleHelpStep[];
+  /** Path relative to `/m/{moduleId}/` of the screen the "Open this screen" button goes to. */
+  path?: string;
+  /** Capability that must be available for the guide to be shown. */
+  capability?: string;
+}
+
 /** What `register(host)` returns. */
 export interface ModuleRegistration {
   routes?: ModuleRouteDefinition[];
@@ -66,10 +88,25 @@ export interface ModuleRegistration {
   sidebar?: ComponentType;
   /** SDK 3: components for named places of the application's screens. */
   slots?: ModuleSlotDefinition[];
+  /** SDK 5: guides for the "How to use" page. */
+  help?: ModuleHelpDefinition[];
 }
 
 export interface ModuleEntry {
   register: (host: ModuleHost) => ModuleRegistration;
+}
+
+/** A module's help guide after validation. */
+export interface ModuleHelpGuide {
+  /** `{moduleId}.{id}` */
+  id: string;
+  moduleId: string;
+  titleKey: string;
+  picture?: string;
+  steps: ModuleHelpStep[];
+  /** Full address (`/m/{moduleId}/...`) of the screen to open. */
+  path?: string;
+  capability?: string;
 }
 
 export type LoadedModuleUi =
@@ -81,6 +118,8 @@ export type LoadedModuleUi =
       pages: ModuleRouteDefinition[];
       sidebar?: ComponentType;
       slots: ModuleSlotDefinition[];
+      /** SDK 5: guides with their final id (`{moduleId}.{id}`) and the path as a full address. */
+      help: ModuleHelpGuide[];
     }
   | { id: string; status: 'failed' | 'incompatible'; error: string };
 
@@ -134,14 +173,46 @@ function checkSlots(id: string, slots: ModuleSlotDefinition[]): ModuleSlotDefini
   });
 }
 
+function checkHelp(id: string, help: ModuleHelpDefinition[]): ModuleHelpGuide[] {
+  const seen = new Set<string>();
+  return help.map((item) => {
+    if (typeof item !== 'object' || item === null) throw new Error('A help entry must be an object.');
+    if (typeof item.id !== 'string' || item.id.length === 0) throw new Error('A help entry needs an id.');
+    if (seen.has(item.id)) throw new Error(`Help entry id '${item.id}' is used twice.`);
+    seen.add(item.id);
+    if (typeof item.titleKey !== 'string' || item.titleKey.length === 0) throw new Error('A help entry needs a titleKey.');
+    if (!Array.isArray(item.steps) || item.steps.length === 0) throw new Error('A help entry needs at least one step.');
+    if (item.picture !== undefined && typeof item.picture !== 'string') throw new Error('A help picture must be a string.');
+    const steps = item.steps.map((step): ModuleHelpStep => {
+      if (typeof step !== 'object' || step === null || typeof step.textKey !== 'string' || step.textKey.length === 0) {
+        throw new Error('A help step needs a textKey.');
+      }
+      if (step.picture !== undefined && typeof step.picture !== 'string') throw new Error('A help picture must be a string.');
+      return step.picture === undefined ? { textKey: step.textKey } : { textKey: step.textKey, picture: step.picture };
+    });
+    const guide: ModuleHelpGuide = { id: `${id}.${item.id}`, moduleId: id, titleKey: item.titleKey, steps };
+    if (item.picture !== undefined) guide.picture = item.picture;
+    if (item.path !== undefined) guide.path = modulePath(id, normalizePath(item.path));
+    if (item.capability !== undefined) guide.capability = item.capability;
+    return guide;
+  });
+}
+
 function validate(
   id: string,
   registration: unknown,
-): { routes: ModuleRouteDefinition[]; nav: ModuleNavItem[]; pages: ModuleRouteDefinition[]; sidebar?: ComponentType; slots: ModuleSlotDefinition[] } {
+): {
+  routes: ModuleRouteDefinition[];
+  nav: ModuleNavItem[];
+  pages: ModuleRouteDefinition[];
+  sidebar?: ComponentType;
+  slots: ModuleSlotDefinition[];
+  help: ModuleHelpGuide[];
+} {
   if (typeof registration !== 'object' || registration === null) throw new Error('register(host) must return an object.');
-  const { routes = [], nav = [], pages = [], sidebar, slots = [] } = registration as ModuleRegistration;
-  if (!Array.isArray(routes) || !Array.isArray(nav) || !Array.isArray(pages) || !Array.isArray(slots)) {
-    throw new Error('routes, nav, pages and slots must be arrays.');
+  const { routes = [], nav = [], pages = [], sidebar, slots = [], help = [] } = registration as ModuleRegistration;
+  if (!Array.isArray(routes) || !Array.isArray(nav) || !Array.isArray(pages) || !Array.isArray(slots) || !Array.isArray(help)) {
+    throw new Error('routes, nav, pages, slots and help must be arrays.');
   }
   if (sidebar !== undefined && typeof sidebar !== 'function' && typeof sidebar !== 'object') throw new Error('sidebar must be a component.');
 
@@ -152,7 +223,7 @@ function validate(
     if (group !== 'modules' && group !== 'system' && group !== 'settings') throw new Error(`Unknown menu group '${String(group)}'.`);
     return { labelKey: item.labelKey, path: modulePath(id, normalizePath(item.path)), module: id, group };
   });
-  const checked = { routes: checkedRoutes, nav: checkedNav, pages: checkRoutes(pages), slots: checkSlots(id, slots) };
+  const checked = { routes: checkedRoutes, nav: checkedNav, pages: checkRoutes(pages), slots: checkSlots(id, slots), help: checkHelp(id, help) };
   return sidebar === undefined ? checked : { ...checked, sidebar };
 }
 

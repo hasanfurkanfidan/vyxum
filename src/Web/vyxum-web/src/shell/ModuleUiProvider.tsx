@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
-import { browserImporter, isLoadable, loadModuleUi, type LoadedModuleUi, type ModuleImporter } from './moduleLoader';
+import { browserImporter, isLoadable, loadModuleUi, type LoadedModuleUi, type ModuleHelpGuide, type ModuleImporter } from './moduleLoader';
 import { useModules } from './ModulesProvider';
 import type { ModuleNavItem } from './navigation';
 
@@ -12,6 +12,8 @@ export interface ModuleUiContextValue {
   sidebarItems: readonly { moduleId: string; component: ComponentType }[];
   /** Components the loaded, not locked modules show in the slots of the application's screens (SDK 3). */
   slotItems: readonly ModuleSlotItem[];
+  /** Guides the loaded, not locked modules offer the "How to use" page (SDK 5). */
+  helpItems: readonly ModuleHelpGuide[];
 }
 
 /** A module's component for a slot. */
@@ -59,7 +61,10 @@ export function ModuleUiProvider({ children, importer = browserImporter }: { chi
     const slotItems = [...loaded.values()]
       .filter((result) => visible.has(result.id))
       .flatMap((result) => (result.status === 'loaded' ? result.slots.map((item) => ({ moduleId: result.id, ...item })) : []));
-    return { get: (moduleId) => loaded.get(moduleId), navItems, sidebarItems, slotItems };
+    const helpItems = [...loaded.values()]
+      .filter((result) => visible.has(result.id))
+      .flatMap((result) => (result.status === 'loaded' ? result.help : []));
+    return { get: (moduleId) => loaded.get(moduleId), navItems, sidebarItems, slotItems, helpItems };
   }, [loaded, modules]);
 
   return <ModuleUiContext.Provider value={value}>{children}</ModuleUiContext.Provider>;
