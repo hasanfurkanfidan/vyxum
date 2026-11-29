@@ -65,6 +65,27 @@ Vyxum'da **Ayarlar**'ı açın.
 - **Cihazlar:** Yeni bir terazi eklemek için **Terazi ekle**, var olan bir teraziyi değiştirmek için **Düzenle** düğmesini kullanın. Burada canlı deneme de yapabilirsiniz: teraziye bir şey koyun ve ağırlığın değiştiğini görün.
 - **Hakkında:** Sürümü, firmayı, veri klasörünü ve son yedeğin tarihini gösterir.
 
+### Yedekleme ve geri yükleme
+
+Vyxum kayıtlarınızı her gece saat 02:00'de otomatik kopyalar ve en yeni 14 kopyayı `C:\ProgramData\Vyxum\backups` klasöründe tutar. Bilgisayar o saatte kapalıysa yedek, bir sonraki açılıştan birkaç dakika sonra alınır. Vyxum her güncellemeden önce de bir kopya alır.
+
+**Ayarlar**, **Hakkında** ekranındaki **Yedekler** bölümü her kopyayı zamanı, nedeni ve boyutuyla gösterir; son otomatik yedeğin başarılı olup olmadığını da söyler. Başarısız olduysa nedeni orada yazar.
+
+- **Şimdi yedekle** hemen bir kopya alır.
+- **Geri yükle**, kayıtları o kopyanın alındığı andaki hâline getirir. **O zamandan sonra yapılan tüm değişiklikler kaybolur.** Geri yüklemeden önce Vyxum şu anki kayıtların bir kopyasını alır ("Geri yükleme öncesi" olarak işaretlenir); böylece geri dönebilirsiniz. Düğmenin çalışması için "Anlıyorum..." kutusunu işaretlemelisiniz. İş bitince sayfa yeniden yüklenir.
+
+Yedek almak ve geri yüklemek yalnızca Vyxum'un kurulu olduğu bilgisayarda yapılabilir. Diğer bilgisayarlarda liste görünür, düğmeler görünmez.
+
+SQL Server veritabanı kullanıyorsanız Vyxum SQL Server'ın kendi yedeklemesini kullanır: kopyaları SQL Server hizmeti, kendi varsayılan yedek klasörüne yazar; Vyxum bunların listesini tutar. Vyxum'un SQL Server girişinin bu veritabanını yedekleme ve geri yükleme yetkisi olmalıdır. Veritabanı yöneticiniz kendi yedeklerini de almalıdır.
+
+`vyxum.json` içinde isteğe bağlı ayarlar (normalde gerekmez):
+
+```json
+{ "Vyxum": { "Backup": { "NightlyEnabled": true, "NightlyTime": "02:00", "KeepCount": 14, "SqlServerDirectory": "D:\\SqlBackups" } } }
+```
+
+`SqlServerDirectory`, SQL Server hizmetinin gördüğü klasördür; SQL Server'ın varsayılan yedek klasörü için boş bırakın.
+
 ## 6. Güncelleme
 
 Vyxum internetten güncellenmez. Güncellemek için yeni sürümün kurulum dosyasını kullanın:
@@ -74,7 +95,7 @@ Vyxum internetten güncellenmez. Güncellemek için yeni sürümün kurulum dosy
 3. Veritabanının yedeğini otomatik olarak `C:\ProgramData\Vyxum\backups` klasörüne alır.
 4. Program dosyalarını değiştirir ve hizmetleri yeniden başlatır.
 
-Kayıtlarınız ve ayarlarınız korunur. Yedek klasöründe son 10 yedek tutulur.
+Kayıtlarınız ve ayarlarınız korunur. Yedek klasöründe en yeni 14 yedek tutulur (aşağıda "Yedekleme ve geri yükleme" bölümüne bakın).
 
 ## 7. Kaldırma
 

@@ -10,3 +10,4 @@ is read by the product owner.
 - Gerçek dokunmatik ekranda rehber okunun ve baloncuğun yerini kontrol et: ok doğru yeri gösteriyor mu, baloncuk canlı ağırlığı veya durum bandını örtüyor mu, 2 metreden okunuyor mu?
 - Alıştırma kipinde Kaydet'e bas; gerçek yazıcıdan etiket çıkmadığını ve Kayıtlar ekranında yeni kayıt olmadığını gözle doğrula.
 - Operatör sesleri: tartım ekranında kayıt, uyarı ve iş bitişi için üç ayrı ses duyuluyor mu (tamam yükselen, dur iki alçak bip, bitti uzun)? Ayarlardaki "Dene" düğmesi seçilen düzeyde çalıyor mu, hoparlörden rahatça duyuluyor mu?
+- Gerçek bir SQL Server'da (SQL Server kullanan bir kurulumda) Hakkında ekranından "Şimdi yedekle" ve bir yedeği geri yükle: yedek SQL Server'ın klasörüne yazılıyor mu, geri yükleme sonrası veriler yedekteki gibi mi? Yetkisiz girişle anlaşılır bir hata çıkıyor mu?

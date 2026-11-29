@@ -63,7 +63,28 @@ When Vyxum starts, it shows "Starting Vyxum…" for a few seconds.
 Open **Settings** in Vyxum.
 
 - **Devices:** add a new scale with **Add scale**, or change an existing one with **Edit**. You can run a live test there: put something on the scale and check that the weight changes.
-- **About:** shows the version, the company, the data folder and the date of the last backup.
+- **About:** shows the version, the company, the data folder and the date of the last backup. Backups are managed here too (see below).
+
+### Backups and restore
+
+Vyxum copies your records automatically every night at 02:00 and keeps the newest 14 copies in `C:\ProgramData\Vyxum\backups`. If the computer was switched off at that time, the backup is taken a few minutes after the next start. Vyxum also takes a copy before every update.
+
+In **Settings**, **About**, the **Backups** section shows each copy with its time, the reason and its size, and whether the last automatic backup worked. If it failed, the reason is shown there.
+
+- **Back up now** takes a copy at once.
+- **Restore** brings back the records as they were at the time of that copy. **All changes made after that time are lost.** Before restoring, Vyxum takes a copy of the current records (marked "Before a restore"), so you can go back. You must tick "I understand..." before the button works. When it is done, the page reloads.
+
+Taking and restoring a backup is only possible on the computer where Vyxum is installed. On other computers the list is shown, but the buttons are not.
+
+If you use a SQL Server database, Vyxum uses SQL Server's own backup: the copies are written by the SQL Server service, into its default backup folder, and Vyxum keeps a list of them. The SQL Server login of Vyxum needs the right to back up and restore this database. Your database administrator should keep their own backups too.
+
+Optional settings in `vyxum.json` (you normally do not need them):
+
+```json
+{ "Vyxum": { "Backup": { "NightlyEnabled": true, "NightlyTime": "02:00", "KeepCount": 14, "SqlServerDirectory": "D:\\SqlBackups" } } }
+```
+
+`SqlServerDirectory` is the folder as the SQL Server service sees it; leave it out to use SQL Server's default backup folder.
 
 ## 6. Update
 
@@ -74,7 +95,7 @@ Vyxum is not updated from the internet. To update, use the setup file of the new
 3. It makes a backup of the database automatically, in `C:\ProgramData\Vyxum\backups`.
 4. It replaces the program files and starts the services again.
 
-Your records and settings are kept. The backups folder keeps the last 10 backups.
+Your records and settings are kept. The backups folder keeps the newest 14 backups (see "Backups and restore" below).
 
 ## 7. Uninstall
 
