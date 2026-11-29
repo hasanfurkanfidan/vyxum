@@ -77,7 +77,7 @@ denemeye özel üç şey ekler. Hiçbir sürüme girmez.
 
 - Açılışta üretilen bir lisans imza anahtarına da güvenir. Anahtar yalnızca bellekte yaşar; üretim anahtarları da
   güvenilir kalır.
-- `GET /e2e/license?kind=valid|perpetual|not-yet|grace|read-only|tampered|not-a-license&modules=a,b&stations=2` bu
+- `GET /e2e/license?kind=valid|perpetual|not-yet|ends-soon|grace|read-only|tampered|not-a-license&modules=a,b&stations=2` bu
   anahtarla imzalanmış bir lisans dosyası döndürür.
 - `POST /e2e/scale?value=1250&unit=g&state=stable|motion|overload|underload` sahte terazinin gösterdiğini değiştirir;
   `silent=true` teraziyi susturur (kablo çekilmiş gibi). `GET /e2e/scale` terazinin aldığı komutları döndürür; böylece

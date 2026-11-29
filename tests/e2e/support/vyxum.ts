@@ -52,7 +52,7 @@ export interface FakeScale {
 }
 
 /** License files signed with the test server's own key. See tests/Vyxum.E2E.Host/E2EServer.cs for the kinds. */
-export type LicenseKind = 'valid' | 'perpetual' | 'not-yet' | 'grace' | 'read-only' | 'tampered' | 'not-a-license';
+export type LicenseKind = 'valid' | 'perpetual' | 'not-yet' | 'ends-soon' | 'grace' | 'read-only' | 'tampered' | 'not-a-license';
 
 export interface LicenseFiles {
   get(kind: LicenseKind, options?: { modules?: string[]; stations?: number; licensee?: string }): Promise<{ name: string; mimeType: string; buffer: Buffer }>;

@@ -75,7 +75,7 @@ never part of a release.
 
 - It also trusts a license signing key generated at start-up. The key lives only in memory; the production keys stay
   trusted too.
-- `GET /e2e/license?kind=valid|perpetual|not-yet|grace|read-only|tampered|not-a-license&modules=a,b&stations=2`
+- `GET /e2e/license?kind=valid|perpetual|not-yet|ends-soon|grace|read-only|tampered|not-a-license&modules=a,b&stations=2`
   returns a license file signed with that key.
 - `POST /e2e/scale?value=1250&unit=g&state=stable|motion|overload|underload` changes what the simulated scale shows;
   `silent=true` makes it stop answering (a pulled cable). `GET /e2e/scale` returns the commands it received, so a

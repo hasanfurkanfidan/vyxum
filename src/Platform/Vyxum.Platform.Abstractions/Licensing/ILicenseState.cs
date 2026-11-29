@@ -83,6 +83,13 @@ public interface ILicenseState
     /// <summary>During <see cref="LicenseCondition.Grace"/>: the grace days left, counting today. Null in other states.</summary>
     int? GraceDaysLeft { get; }
 
+    /// <summary>
+    /// While <see cref="LicenseCondition.Valid"/> with an end date: the days until the license ends, counting today (on
+    /// the last valid day it is 1), so a module can warn before the end. Null for a perpetual license and in every
+    /// other state. Defaults to null for implementations that do not know it.
+    /// </summary>
+    int? DaysUntilEnd => null;
+
     /// <summary>The number of licensed stations (devices); 0 without a license.</summary>
     int StationLimit { get; }
 

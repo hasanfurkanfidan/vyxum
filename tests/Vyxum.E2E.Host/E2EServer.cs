@@ -140,7 +140,7 @@ public static class E2EServer
 
     /// <summary>
     /// <c>GET /e2e/license?kind=valid&amp;modules=a,b&amp;stations=2&amp;licensee=Name</c>. Kinds: <c>valid</c>,
-    /// <c>perpetual</c>, <c>not-yet</c>, <c>grace</c> (ended 5 days ago), <c>read-only</c> (grace ended too),
+    /// <c>perpetual</c>, <c>not-yet</c>, <c>ends-soon</c> (ends in 10 days), <c>grace</c> (ended 5 days ago), <c>read-only</c> (grace ended too),
     /// <c>tampered</c> (signature no longer matches), <c>not-a-license</c>.
     /// </summary>
     private static Task WriteLicenseAsync(HttpContext context, LicenseSigner signer)
@@ -169,6 +169,7 @@ public static class E2EServer
             "valid" => signer.Sign(Payload(today.AddDays(-10), today.AddDays(365))),
             "perpetual" => signer.Sign(Payload(today.AddDays(-10), null, LicenseType.Perpetual)),
             "not-yet" => signer.Sign(Payload(today.AddDays(10), today.AddDays(375))),
+            "ends-soon" => signer.Sign(Payload(today.AddDays(-355), today.AddDays(10))),
             "grace" => signer.Sign(Payload(today.AddDays(-370), today.AddDays(-5))),
             "read-only" => signer.Sign(Payload(today.AddDays(-400), today.AddDays(-5 - LicensePayload.DefaultGraceDays))),
             "tampered" => Tamper(signer.Sign(Payload(today.AddDays(-10), today.AddDays(365))), signer.Sign(Payload(today.AddDays(-10), today.AddDays(3650)))),
