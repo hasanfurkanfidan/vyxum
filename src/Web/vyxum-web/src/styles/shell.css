@@ -115,6 +115,14 @@
   padding: 0 12px;
 }
 
+.language + .language {
+  margin-top: 0;
+}
+
+.language__options--stacked {
+  flex-direction: column;
+}
+
 .language__option {
   flex: 1 1 0;
   min-height: var(--control-height);

@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { App, AppProviders } from '../App';
 import type { UiModule } from '../lib/api';
@@ -106,11 +106,17 @@ function guideSetup(level: Level | null, options: Options = {}) {
   });
 }
 
-function renderWeighing(moduleImporter?: ModuleImporter) {
+function Location() {
+  const location = useLocation();
+  return <output data-testid="location">{location.pathname + location.search}</output>;
+}
+
+function renderWeighing(moduleImporter?: ModuleImporter, path = '/') {
   return render(
     <AppProviders {...(moduleImporter ? { moduleImporter } : {})}>
-      <MemoryRouter initialEntries={['/']}>
+      <MemoryRouter initialEntries={[path]}>
         <App />
+        <Location />
       </MemoryRouter>
     </AppProviders>,
   );
@@ -387,5 +393,34 @@ describe('practice on the weighing screen', () => {
     await user.click(await screen.findByRole('button', { name: 'Alıştırma' }));
     expect(screen.queryByTestId('practice-scale')).not.toBeInTheDocument();
     await expectNet('1,260');
+  });
+
+  describe('deep link from the How to use page', () => {
+    it('opens the guide for the current step with ?guide=show and removes the parameter', async () => {
+      guideSetup('off', { products: [pistachio] });
+      renderWeighing(undefined, '/?guide=show');
+      await ready();
+
+      expect(await screen.findByTestId('guide-bubble')).toBeInTheDocument();
+      await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/));
+    });
+
+    it('starts practice with ?guide=practice when practice is on and removes the parameter', async () => {
+      guideSetup('off');
+      renderWeighing(undefined, '/?guide=practice');
+      await ready();
+
+      expect(await screen.findByRole('button', { name: 'Alıştırmayı bitir' })).toBeInTheDocument();
+      await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/));
+    });
+
+    it('does not start practice with ?guide=practice when practice is off, but still removes the parameter', async () => {
+      guideSetup('off', { extra: { practiceEnabled: false } });
+      renderWeighing(undefined, '/?guide=practice');
+      await ready();
+
+      await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/));
+      expect(screen.queryByRole('button', { name: 'Alıştırmayı bitir' })).not.toBeInTheDocument();
+    });
   });
 });

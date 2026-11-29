@@ -157,7 +157,7 @@
 }
 
 .glossary mark {
-  background: #fff1b8;
+  background: var(--color-highlight);
   color: inherit;
   border-radius: var(--radius-small);
 }

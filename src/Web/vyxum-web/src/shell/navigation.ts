@@ -34,6 +34,8 @@ export const routes = {
   settingsAbout: '/settings/about',
   /** Modules and license settings. */
   settingsLicense: '/settings/license',
+  /** "How to use": big pictures, one short sentence per step. */
+  help: '/help',
   /** Free glossary of the words used on the screens. */
   glossary: '/glossary',
   /** Screens of separately built modules: `/m/{moduleId}/...`. */
@@ -72,7 +74,10 @@ export const navGroups: readonly NavGroup[] = [
   {
     id: 'help',
     labelKey: 'shell.Help',
-    items: [{ labelKey: 'glossary.Title', path: routes.glossary }],
+    items: [
+      { labelKey: 'shell.HowTo', path: routes.help },
+      { labelKey: 'glossary.Title', path: routes.glossary },
+    ],
   },
 ];
 

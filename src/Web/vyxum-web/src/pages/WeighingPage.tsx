@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { WeighingPanelProps } from '../sdk/slots';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { GuideButton } from '../components/guide/GuideButton';
 import { GuideTarget } from '../components/guide/GuideTarget';
 import { PracticeBanner } from '../components/guide/PracticeBanner';
@@ -561,6 +561,34 @@ export function WeighingPage() {
   const guide = useGuide({ flow: weighingFlow, station: deviceId, step: guideStep, practice: practiceOn, waiting: stickActive });
   guideCompletedRef.current = guide.completed;
   const practiceAvailable = guide.progress?.practiceEnabled === true;
+  const startPractice = () => {
+    setPracticeScaleOn(guide.progress?.practiceScaleEnabled === true);
+    setPracticeWeight(null);
+    setPracticeOn(true);
+  };
+  // Deep link from the "How to use" page: `?guide=show` or `?guide=practice`, read once and then removed.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const guideRequest = useRef(searchParams.get('guide'));
+  useEffect(() => {
+    const request = guideRequest.current;
+    if (request === null || !guide.progress) return;
+    if (request === 'show') {
+      if (guideStep === null) return;
+      guide.show();
+    } else if (request === 'practice' && practiceAvailable) {
+      startPractice();
+    }
+    guideRequest.current = null;
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete('guide');
+        return next;
+      },
+      { replace: true },
+    );
+    // startPractice only sets state; it is read when the request is handled.
+  }, [guide.progress, guideStep, practiceAvailable]);
   const showPracticeScale = practiceOn && practiceScaleOn;
   const guideTexts: Record<number, { title: string; hint?: string }> = {
     1: { title: t('guide.StepProduct') },
@@ -628,11 +656,7 @@ export function WeighingPage() {
         guide={guide}
         {...(practiceAvailable
           ? {
-              onPractice: () => {
-                setPracticeScaleOn(guide.progress?.practiceScaleEnabled === true);
-                setPracticeWeight(null);
-                setPracticeOn(true);
-              },
+              onPractice: startPractice,
             }
           : {})}
       />

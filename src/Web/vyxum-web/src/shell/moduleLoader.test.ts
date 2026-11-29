@@ -65,6 +65,51 @@ describe('moduleLoader', () => {
     expect(result?.status).toBe('failed');
   });
 
+  it('registers help guides with the final id and a full path (SDK 5)', async () => {
+    const [result] = await loadModuleUis([module('labels', 'licensed', 5)], async () =>
+      entry(() => ({
+        help: [
+          {
+            id: 'print',
+            titleKey: 'labels.HelpTitle',
+            picture: 'save',
+            path: '/printing/',
+            capability: 'labels.print',
+            steps: [{ textKey: 'labels.Step1', picture: 'scale' }, { textKey: 'labels.Step2' }],
+          },
+          { id: 'plain', titleKey: 'labels.Plain', steps: [{ textKey: 'labels.Step3' }] },
+        ],
+      })),
+    );
+    expect(result?.status).toBe('loaded');
+    if (result?.status !== 'loaded') return;
+    expect(result.help).toEqual([
+      {
+        id: 'labels.print',
+        moduleId: 'labels',
+        titleKey: 'labels.HelpTitle',
+        picture: 'save',
+        path: '/m/labels/printing',
+        capability: 'labels.print',
+        steps: [{ textKey: 'labels.Step1', picture: 'scale' }, { textKey: 'labels.Step2' }],
+      },
+      { id: 'labels.plain', moduleId: 'labels', titleKey: 'labels.Plain', steps: [{ textKey: 'labels.Step3' }] },
+    ]);
+  });
+
+  it.each([
+    ['an empty id', [{ id: '', titleKey: 'a.T', steps: [{ textKey: 'a.S' }] }]],
+    ['no title key', [{ id: 'x', steps: [{ textKey: 'a.S' }] }]],
+    ['no steps', [{ id: 'x', titleKey: 'a.T', steps: [] }]],
+    ['a step without a text key', [{ id: 'x', titleKey: 'a.T', steps: [{}] }]],
+    ['a bad path', [{ id: 'x', titleKey: 'a.T', path: '../up', steps: [{ textKey: 'a.S' }] }]],
+    ['a repeated id', [{ id: 'x', titleKey: 'a.T', steps: [{ textKey: 'a.S' }] }, { id: 'x', titleKey: 'a.T', steps: [{ textKey: 'a.S' }] }]],
+  ])('fails a module whose help has %s', async (_name, help) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const [result] = await loadModuleUis([module('labels', 'licensed', 5)], async () => entry(() => ({ help })));
+    expect(result?.status).toBe('failed');
+  });
+
   it('passes the host with the license state and the base path', async () => {
     const register = vi.fn((_host: ModuleHost) => ({}));
     await loadModuleUis([module('samples.paid', 'readOnly')], async () => entry(register));

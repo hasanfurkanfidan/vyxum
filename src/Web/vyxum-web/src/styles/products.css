@@ -139,11 +139,11 @@
 
 .product-card__save {
   flex: 1 1 140px;
-  min-height: 46px;
+  min-height: var(--row-height);
 }
 
 .product-card__actions .button {
-  min-height: 46px;
+  min-height: var(--row-height);
 }
 
 .product-card__saved {
