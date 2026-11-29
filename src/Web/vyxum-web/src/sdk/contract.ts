@@ -8,8 +8,10 @@
  * and a 401 answer with `signInPath` sends the user to that screen.
  * Version 3: `register` may return `slots`: components the application places in named places of its own screens
  * (see MODULE_SLOTS). The application knows the places, never the modules that fill them.
+ * Version 4: the guide parts of the application's own screens: `GuideTarget`, `GuideButton`, `PracticeBanner` and
+ * `useGuide` (the guide API at /api/guide is plain `apiGet` and `apiPost` for a module that needs more).
  */
-export const SDK_VERSION = 3;
+export const SDK_VERSION = 4;
 
 /**
  * The named places of the application's screens that modules may fill (SDK 3). Each slot documents the props its
@@ -64,7 +66,7 @@ export const SHARED_MODULES: readonly SharedModule[] = [
   { key: 'sdk', file: 'sdk.js', specifiers: ['@vyxum/sdk'] },
 ];
 
-/** Names `@vyxum/sdk` exports (version 1). A test checks that the SDK object has exactly these. */
+/** Names `@vyxum/sdk` exports. A test checks that the SDK object has exactly these. */
 export const SDK_EXPORTS: readonly string[] = [
   'sdkVersion',
   // Strings and culture
@@ -96,6 +98,11 @@ export const SDK_EXPORTS: readonly string[] = [
   'useModules',
   'useModuleLicense',
   'licenseSettingsPath',
+  // Guide parts (version 4)
+  'GuideTarget',
+  'GuideButton',
+  'PracticeBanner',
+  'useGuide',
 ];
 
 /** The import map: bare specifier → shim URL. */

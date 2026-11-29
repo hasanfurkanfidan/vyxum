@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
+using Vyxum.Platform.Abstractions;
 
 namespace Vyxum.Platform;
 
@@ -11,8 +12,11 @@ namespace Vyxum.Platform;
 /// <param name="PracticeScaleEnabled">Whether the practice scale is offered in practice.</param>
 public sealed record GuideSettings(bool Enabled, int FadeAfter, int StuckSeconds, bool PracticeEnabled, bool PracticeScaleEnabled)
 {
+    /// <summary>The same settings as the read-only view modules get.</summary>
+    public GuideSettingsView ToView() => new(Enabled, FadeAfter, StuckSeconds, PracticeEnabled, PracticeScaleEnabled);
+
     /// <summary>Jobs that get the full guide before it becomes light (a constant, not a setting).</summary>
-    public const int FullFor = 2;
+    public const int FullFor = GuideLevels.FullFor;
 
     /// <summary>The allowed values of <see cref="FadeAfter"/>.</summary>
     public static IReadOnlyList<int> FadeAfterValues { get; } = [3, 5, 10];
@@ -25,9 +29,13 @@ public sealed record GuideSettings(bool Enabled, int FadeAfter, int StuckSeconds
 }
 
 /// <summary>Reads and writes <see cref="GuideSettings"/> over <see cref="IPlatformSettings"/>. Scoped.</summary>
-public sealed partial class GuideSettingsStore(IPlatformSettings settings, ILogger<GuideSettingsStore> logger)
+public sealed partial class GuideSettingsStore(IPlatformSettings settings, ILogger<GuideSettingsStore> logger) : IGuideSettings
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    /// <inheritdoc />
+    async Task<GuideSettingsView> IGuideSettings.GetAsync(CancellationToken cancellationToken) =>
+        (await GetAsync(cancellationToken)).ToView();
 
     /// <summary>The stored settings, or the defaults when none are stored or the stored text is unusable.</summary>
     public async Task<GuideSettings> GetAsync(CancellationToken cancellationToken = default)

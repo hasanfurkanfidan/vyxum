@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import '../../styles/guide.css';
 import type { GuideMode } from './useGuide';
 
 export type GuidePlacement = 'top' | 'bottom' | 'left' | 'right';

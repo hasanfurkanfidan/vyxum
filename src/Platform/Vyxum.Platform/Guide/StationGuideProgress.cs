@@ -10,38 +10,21 @@ namespace Vyxum.Platform;
 /// </summary>
 /// <remarks>
 /// Level: guide off in the settings, or turned off for the flow, is <see cref="GuideLevel.Off"/>; fewer than
-/// <see cref="GuideSettings.FullFor"/> finished jobs is <see cref="GuideLevel.Full"/>; fewer than the
-/// <see cref="GuideSettings.FadeAfter"/> setting is <see cref="GuideLevel.Light"/>; otherwise <see cref="GuideLevel.Off"/>.
+/// <see cref="GuideLevels.FullFor"/> finished jobs is <see cref="GuideLevel.Full"/>; fewer than the
+/// <see cref="GuideSettingsView.FadeAfter"/> setting is <see cref="GuideLevel.Light"/>; otherwise <see cref="GuideLevel.Off"/>.
 /// </remarks>
-internal sealed partial class StationGuideProgress(IPlatformSettings settings, GuideSettingsStore settingsStore, TimeProvider time)
+internal sealed partial class StationGuideProgress(IPlatformSettings settings, IGuideSettings settingsStore, TimeProvider time)
     : IGuideProgress
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     /// <summary>Whether <paramref name="flow"/> is a valid flow name.</summary>
-    public static bool IsValidFlow(string? flow) => flow is not null && NamePattern().IsMatch(flow);
+    public static bool IsValidFlow(string? flow) => GuideLevels.IsValidFlow(flow);
 
     /// <summary>Whether <paramref name="stationId"/> follows the device id rules.</summary>
     public static bool IsValidStation(string? stationId) =>
-        stationId is not null && NamePattern().IsMatch(stationId)
+        stationId is not null && StationPattern().IsMatch(stationId)
         && !DeviceConfigLimits.ReservedIds.Contains(stationId, StringComparer.Ordinal);
-
-    /// <summary>The level for the given state and settings.</summary>
-    public static GuideLevel ComputeLevel(GuideSettings guide, int completed, bool turnedOff)
-    {
-        ArgumentNullException.ThrowIfNull(guide);
-        if (!guide.Enabled || turnedOff)
-        {
-            return GuideLevel.Off;
-        }
-
-        if (completed < GuideSettings.FullFor)
-        {
-            return GuideLevel.Full;
-        }
-
-        return completed < guide.FadeAfter ? GuideLevel.Light : GuideLevel.Off;
-    }
 
     public async Task<GuideProgress> GetAsync(string flow, string stationId, CancellationToken cancellationToken = default)
     {
@@ -103,7 +86,7 @@ internal sealed partial class StationGuideProgress(IPlatformSettings settings, G
         var guide = await settingsStore.GetAsync(cancellationToken);
         var current = state.Flows.GetValueOrDefault(flow);
         var completed = current?.Completed ?? 0;
-        return new GuideProgress(flow, ComputeLevel(guide, completed, current?.TurnedOff ?? false), completed);
+        return new GuideProgress(flow, GuideLevels.Compute(completed, current?.TurnedOff ?? false, guide), completed);
     }
 
     private async Task<StationState> LoadAsync(string stationId, CancellationToken cancellationToken)
@@ -131,7 +114,7 @@ internal sealed partial class StationGuideProgress(IPlatformSettings settings, G
         settings.SetAsync(PlatformSettingKeys.GuideStationPrefix + stationId, JsonSerializer.Serialize(state, Json), cancellationToken);
 
     [GeneratedRegex("^[a-z0-9-]{1,64}$", RegexOptions.CultureInvariant)]
-    private static partial Regex NamePattern();
+    private static partial Regex StationPattern();
 
     private sealed class StationState
     {

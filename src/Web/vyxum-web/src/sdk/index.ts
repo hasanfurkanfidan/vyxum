@@ -1,6 +1,10 @@
 // @vyxum/sdk: the stable surface the web application offers to separately built module screens.
 // Modules import it as a bare specifier; the import map points it at a shim that re-exports this object.
 // Only add to it (and raise SDK_VERSION); never remove or change what is here.
+import { GuideButton } from '../components/guide/GuideButton';
+import { GuideTarget } from '../components/guide/GuideTarget';
+import { PracticeBanner } from '../components/guide/PracticeBanner';
+import { useGuide } from '../components/guide/useGuide';
 import { useT, useCulture } from '../i18n/I18nProvider';
 import {
   ApiError,
@@ -53,6 +57,11 @@ export const sdk = {
   PageHeader,
   useModules,
   useModuleLicense,
+  /** Guide parts of the application's screens (version 4); the guide styles load with them. */
+  GuideTarget,
+  GuideButton,
+  PracticeBanner,
+  useGuide,
   /** Address of the settings page where the user loads a license file. */
   licenseSettingsPath: routes.settingsLicense,
 } as const;

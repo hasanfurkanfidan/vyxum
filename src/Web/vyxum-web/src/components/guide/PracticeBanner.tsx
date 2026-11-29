@@ -1,4 +1,5 @@
 import { useT } from '../../i18n/I18nProvider';
+import '../../styles/guide.css';
 
 /** Violet banner and striped frame while practicing: nothing is recorded, no label is printed. */
 export function PracticeBanner({ onEnd }: { onEnd: () => void }) {

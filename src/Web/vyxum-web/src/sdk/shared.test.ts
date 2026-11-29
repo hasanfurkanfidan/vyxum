@@ -33,6 +33,13 @@ describe('shared modules for module screens', () => {
     expect(Object.keys(sdk).sort()).toEqual([...SDK_EXPORTS].sort());
   });
 
+  it('offers the guide parts from SDK version 4 on', () => {
+    expect(sdk.sdkVersion).toBeGreaterThanOrEqual(4);
+    for (const name of ['GuideTarget', 'GuideButton', 'PracticeBanner', 'useGuide'] as const) {
+      expect(typeof sdk[name]).toBe('function');
+    }
+  });
+
   it('puts every shared module on the global', () => {
     installShared();
     const shared = (globalThis as Record<string, unknown>)[SHARED_GLOBAL] as Record<string, unknown>;

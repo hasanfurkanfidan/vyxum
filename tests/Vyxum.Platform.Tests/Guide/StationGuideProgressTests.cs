@@ -23,9 +23,9 @@ public class StationGuideProgressTests
     [InlineData(false, 5, 0, false, GuideLevel.Off)]
     public void The_level_follows_the_fading_rule(bool enabled, int fadeAfter, int completed, bool turnedOff, GuideLevel expected)
     {
-        var settings = GuideSettings.Default with { Enabled = enabled, FadeAfter = fadeAfter };
+        var settings = (GuideSettings.Default with { Enabled = enabled, FadeAfter = fadeAfter }).ToView();
 
-        StationGuideProgress.ComputeLevel(settings, completed, turnedOff).ShouldBe(expected);
+        GuideLevels.Compute(completed, turnedOff, settings).ShouldBe(expected);
     }
 
     [Theory]
@@ -36,7 +36,13 @@ public class StationGuideProgressTests
     [InlineData("", false)]
     [InlineData("config", true)]
     public void Flow_names_are_lowercase_kebab_case(string flow, bool valid) =>
-        StationGuideProgress.IsValidFlow(flow).ShouldBe(valid);
+        GuideLevels.IsValidFlow(flow).ShouldBe(valid);
+
+    [Fact]
+    public void The_full_period_is_two_jobs() => GuideLevels.FullFor.ShouldBe(2);
+
+    [Fact]
+    public void A_null_flow_is_not_valid() => GuideLevels.IsValidFlow(null).ShouldBeFalse();
 
     [Theory]
     [InlineData("scale-1", true)]
@@ -125,6 +131,8 @@ public class StationGuideProgressTests
 
         (await store.SetAsync(new GuideSettings(true, 3, 0, false, false), Ct)).ShouldBeEmpty();
         (await store.GetAsync(Ct)).ShouldBe(new GuideSettings(true, 3, 0, false, false));
+        (await scope.ServiceProvider.GetRequiredService<IGuideSettings>().GetAsync(Ct))
+            .ShouldBe(new GuideSettingsView(true, 3, 0, false, false));
 
         for (var i = 0; i < 3; i++)
         {

@@ -1,4 +1,5 @@
 import { useT } from '../../i18n/I18nProvider';
+import '../../styles/guide.css';
 import type { GuideState } from './useGuide';
 
 export interface GuideButtonProps {

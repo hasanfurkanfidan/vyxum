@@ -123,6 +123,7 @@ public static class PlatformServiceCollectionExtensions
         // Guide and practice (/api/guide): free. A users module may replace IGuideProgress to key the state by person.
         services.AddUiStrings(GuideStrings.KeyPrefix, GuideStrings.ResourceManager);
         services.AddScoped<GuideSettingsStore>();
+        services.AddScoped<IGuideSettings>(sp => sp.GetRequiredService<GuideSettingsStore>());
         services.TryAddScoped<IGuideProgress, StationGuideProgress>();
         services.AddSingleton(new VyxumSettingsFile(Path.Combine(dataDirectory, VyxumSettingsFile.FileName)));
         services.AddSingleton(provider => new SetupState(
