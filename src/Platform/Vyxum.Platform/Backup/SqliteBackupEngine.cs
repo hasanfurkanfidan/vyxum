@@ -158,10 +158,18 @@ internal sealed partial class SqliteBackupEngine(DatabaseSettings settings, stri
         }
     }
 
-    /// <summary>The reason in a name like <c>vyxum-20261121-100000-nightly.db</c> or <c>...-nightly-2.db</c>.</summary>
+    /// <summary>
+    /// The reason in a name like <c>vyxum-20261121-100000-nightly.db</c> or <c>...-nightly-2.db</c>; the installer's copies
+    /// (<c>vyxum-20261121-100000-before-setup-0.1.0.db</c>) are <c>beforesetup</c>.
+    /// </summary>
     internal static string ReasonOf(string fileName)
     {
         var parts = Path.GetFileNameWithoutExtension(fileName).Split('-');
+        if (parts.Length >= 5 && parts[3] == "before" && parts[4] == "setup")
+        {
+            return "beforesetup";
+        }
+
         return parts.Length >= 4 ? parts[3] : string.Empty;
     }
 

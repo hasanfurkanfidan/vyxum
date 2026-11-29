@@ -7,7 +7,7 @@ export interface BackupItem {
   id: string;
   /** UTC time the backup was written. */
   createdAt: string;
-  /** `nightly`, `manual`, `migration`, `beforerestore`, or another reason. */
+  /** `nightly`, `manual`, `migration`, `beforerestore`, `beforesetup`, or another reason. */
   reason: string;
   sizeBytes: number;
 }
@@ -38,7 +38,7 @@ export function restoreBackup(id: string): Promise<BackupItem> {
   return apiPost<BackupItem>(`/api/backups/${encodeURIComponent(id)}/restore`, { confirm: true });
 }
 
-const knownReasons = ['nightly', 'manual', 'migration', 'beforerestore'] as const;
+const knownReasons = ['nightly', 'manual', 'migration', 'beforerestore', 'beforesetup'] as const;
 
 /** Resource key of the words for a backup's reason. */
 export function reasonKey(reason: string): string {

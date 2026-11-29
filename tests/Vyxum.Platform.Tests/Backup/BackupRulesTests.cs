@@ -179,6 +179,17 @@ public class BackupRulesTests
     }
 
     [Theory]
+    [InlineData("vyxum-20261121-100000-nightly.db", "nightly")]
+    [InlineData("vyxum-20261121-100000-nightly-2.db", "nightly")]
+    [InlineData("vyxum-20261121-100000-beforerestore.db", "beforerestore")]
+    [InlineData("vyxum-20261121-100000-before-setup-0.1.0.db", "beforesetup")]
+    [InlineData("vyxum.db", "")]
+    public void The_reason_is_read_from_the_file_name(string name, string reason)
+    {
+        SqliteBackupEngine.ReasonOf(name).ShouldBe(reason);
+    }
+
+    [Theory]
     [InlineData("Vyxum", "[Vyxum]")]
     [InlineData("My]DB", "[My]]DB]")]
     [InlineData("a]];DROP DATABASE x;--", "[a]]]];DROP DATABASE x;--]")]
