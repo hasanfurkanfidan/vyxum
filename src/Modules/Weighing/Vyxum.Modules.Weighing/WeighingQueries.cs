@@ -99,7 +99,8 @@ public sealed class WeighingQueries(WeighingDbContext db, IOptions<WeighingOptio
             p.BarcodePrefix,
             WeighingMapper.FormatPrice(p.TargetWeight),
             WeighingMapper.FormatPrice(p.LowerTolerance),
-            WeighingMapper.FormatPrice(p.UpperTolerance)))];
+            WeighingMapper.FormatPrice(p.UpperTolerance),
+            p.LotTracking))];
     }
 
     /// <summary>The rules and the optional capabilities the screen needs.</summary>

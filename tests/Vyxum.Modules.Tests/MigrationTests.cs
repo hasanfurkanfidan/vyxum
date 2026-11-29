@@ -295,6 +295,7 @@ public class MigrationTests
                 var dropAddedLater = new MigrationOperation[]
                 {
                     new DropColumnOperation { Table = "wgh_Records", Name = "OperatorId" },
+                    new DropColumnOperation { Table = "wgh_Products", Name = "LotTracking" },
                 };
                 // SQLite rebuilds the table for a dropped column; it takes the table from the first migration's model.
                 var migrations = weighing.GetService<IMigrationsAssembly>();

@@ -39,6 +39,9 @@ namespace Vyxum.Modules.Weighing.Migrations.SqlServer
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("LotTracking")
+                        .HasColumnType("bit");
+
                     b.Property<decimal?>("LowerTolerance")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");

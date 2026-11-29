@@ -21,7 +21,7 @@ namespace Vyxum.Modules.Weighing;
 /// <param name="SaleUnit">Kg or Piece (not used by Weighing).</param>
 /// <param name="UnitCost">Cost per kg, if set (not used by Weighing).</param>
 /// <param name="Barcode">The product barcode, if set (not used by Weighing).</param>
-/// <param name="LotTracking">Whether the product is managed by lot numbers (not used by Weighing).</param>
+/// <param name="LotTracking">Whether the product is managed by lot numbers; a weighing record of it needs a lot. Null from older senders means <c>false</c>.</param>
 [IntegrationEvent("products.product-saved", 1)]
 public sealed record ProductSaved(
     Guid ProductId,
