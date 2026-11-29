@@ -5,6 +5,7 @@ import { formatDateTime } from '../../lib/format';
 import { getSetupStatus, type SetupStatus } from '../../lib/setup';
 import { BackupsSection } from '../../components/backups/BackupsSection';
 import { SupportBundleSection } from '../../components/support/SupportBundleSection';
+import { UpdateSection } from '../../components/update/UpdateSection';
 import { PageHeader } from '../../shell/PageHeader';
 import '../../styles/devices.css';
 
@@ -100,6 +101,7 @@ export function AboutPage() {
       </section>
       <BackupsSection />
       <SupportBundleSection />
+      <UpdateSection />
       <section className="section" aria-label={t('setup.UpdateTitle')}>
         <h2 className="devices__section-title">{t('setup.UpdateTitle')}</h2>
         <p className="about__note">{t('setup.UpdateNote')}</p>
