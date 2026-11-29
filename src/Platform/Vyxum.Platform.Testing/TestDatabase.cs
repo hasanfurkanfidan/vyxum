@@ -1,6 +1,5 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
 
 namespace Vyxum.Platform.Testing;
 
@@ -15,9 +14,13 @@ public sealed class TestDatabase : IAsyncDisposable
     public const string SqlServerEnvironmentVariable = "VYXUM_TEST_SQLSERVER";
 
     private readonly string _directory;
+    private readonly string _name;
+    private readonly SqlServerTestServer.Slot? _slot;
 
-    private TestDatabase(DatabaseProvider provider, string connectionString, string directory)
+    private TestDatabase(DatabaseProvider provider, string connectionString, string directory, string name = "", SqlServerTestServer.Slot? slot = null)
     {
+        _name = name;
+        _slot = slot;
         Provider = provider;
         ConnectionString = connectionString;
         _directory = directory;
@@ -82,7 +85,11 @@ public sealed class TestDatabase : IAsyncDisposable
                 {
                     InitialCatalog = name,
                 };
-                return new TestDatabase(provider, sqlServer.ToString(), directory);
+
+                // Created here, behind the server-wide create lock and the limit on live test databases (see SqlServerTestServer);
+                // the platform's initializer then finds an empty database and migrates it.
+                var slot = SqlServerTestServer.CreateDatabase(sqlServer.ToString(), name);
+                return new TestDatabase(provider, sqlServer.ToString(), directory, name, slot);
 
             default:
                 throw new ArgumentOutOfRangeException(nameof(provider), provider, null);
@@ -94,10 +101,8 @@ public sealed class TestDatabase : IAsyncDisposable
     {
         if (Provider == DatabaseProvider.SqlServer)
         {
-            var options = new DbContextOptionsBuilder();
-            new DatabaseSettings(Provider, ConnectionString).Configure(options);
-            await using var context = new DbContext(options.Options);
-            await context.Database.EnsureDeletedAsync();
+            // Always drops (also after a failed test) and frees the slot.
+            await Task.Run(() => SqlServerTestServer.DropDatabase(ConnectionString, _name, _slot));
         }
         else
         {

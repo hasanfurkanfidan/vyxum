@@ -4,4 +4,8 @@
     <ProjectReference Include="..\Vyxum.Platform\Vyxum.Platform.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Vyxum.Platform.Tests" />
+  </ItemGroup>
+
 </Project>

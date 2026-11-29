@@ -11,6 +11,9 @@ public class BackupSqlRuleTests
 {
     private const string EngineFile = "SqlServerBackupEngine.cs";
 
+    // Test infrastructure only (never shipped): drops throw-away SQL Server test databases, which needs SINGLE_USER.
+    private const string TestServerFile = "SqlServerTestServer.cs";
+
     private static readonly string[] IgnoredDirectories = ["bin", "obj", "node_modules", ".git", "dist", "TestResults"];
 
     private static string RepositoryRoot()
@@ -55,7 +58,7 @@ public class BackupSqlRuleTests
         File.ReadAllText(engine[0]).ShouldContain(statements[0]);
 
         var elsewhere = SourceFiles(source)
-            .Where(f => Path.GetFileName(f) != EngineFile)
+            .Where(f => Path.GetFileName(f) != EngineFile && Path.GetFileName(f) != TestServerFile)
             .Where(f => statements.Any(s => File.ReadAllText(f).Contains(s, StringComparison.OrdinalIgnoreCase)))
             .Select(f => Path.GetRelativePath(source, f))
             .ToList();
