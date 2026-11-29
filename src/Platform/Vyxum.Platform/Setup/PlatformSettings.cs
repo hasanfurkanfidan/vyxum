@@ -29,6 +29,9 @@ public static class PlatformSettingKeys
 
     /// <summary>Prefix of the guide progress of one station (device id), followed by the station id; a JSON object with the state per flow.</summary>
     public const string GuideStationPrefix = "guide.station.";
+
+    /// <summary>Prefix of the operator sound settings of one station (device id), followed by the station id; a JSON object (<see cref="StationSoundSettings"/>).</summary>
+    public const string SoundStationPrefix = "sound.station.";
 }
 
 /// <summary>Platform-wide text settings stored in the database (<c>plt_Settings</c>). Scoped.</summary>

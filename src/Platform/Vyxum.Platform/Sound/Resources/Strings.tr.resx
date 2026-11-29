@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Title" xml:space="preserve"><value>Ses</value></data>
+  <data name="Lead" xml:space="preserve"><value>Kayıt yapılınca, uyarı çıkınca ve iş bitince kısa bir ses çalar. Her istasyon için ayrı ayarlanır.</value></data>
+  <data name="Enabled" xml:space="preserve"><value>Ses açık</value></data>
+  <data name="Level" xml:space="preserve"><value>Ses düzeyi</value></data>
+  <data name="LevelLow" xml:space="preserve"><value>Düşük</value></data>
+  <data name="LevelMedium" xml:space="preserve"><value>Orta</value></data>
+  <data name="LevelHigh" xml:space="preserve"><value>Yüksek</value></data>
+  <data name="Test" xml:space="preserve"><value>Dene</value></data>
+  <data name="Save" xml:space="preserve"><value>Kaydet</value></data>
+  <data name="Saved" xml:space="preserve"><value>Kaydedildi</value></data>
+  <data name="Hint" xml:space="preserve"><value>Kaydedince, uyarıda ve iş bitince kısa bir ses çalar. Ekran aynı mesajı yine gösterir.</value></data>
+  <data name="NoDevices" xml:space="preserve"><value>Henüz tanımlı cihaz yok.</value></data>
+  <data name="LoadFailed" xml:space="preserve"><value>Ses ayarları yüklenemedi.</value></data>
+  <data name="SaveFailed" xml:space="preserve"><value>Ses ayarı kaydedilemedi.</value></data>
+  <data name="LevelInvalid" xml:space="preserve"><value>Düşük, orta veya yüksek seçin.</value></data>
+  <data name="StationInvalid" xml:space="preserve"><value>İstasyon geçerli değil.</value></data>
+  <data name="BodyRequired" xml:space="preserve"><value>Ses ayarı gerekli.</value></data>
+  <data name="NotAllowed" xml:space="preserve"><value>Ses ayarını değiştirme yetkiniz yok.</value></data>
+</root>

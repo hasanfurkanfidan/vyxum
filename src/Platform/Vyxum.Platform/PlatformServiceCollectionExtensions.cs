@@ -128,6 +128,10 @@ public static class PlatformServiceCollectionExtensions
         services.AddScoped<GuideSettingsStore>();
         services.AddScoped<IGuideSettings>(sp => sp.GetRequiredService<GuideSettingsStore>());
         services.TryAddScoped<IGuideProgress, StationGuideProgress>();
+
+        // Operator sounds (/api/sound): free, one setting per station.
+        services.AddUiStrings(SoundStrings.KeyPrefix, SoundStrings.ResourceManager);
+        services.AddScoped<StationSoundStore>();
         services.AddSingleton(new VyxumSettingsFile(Path.Combine(dataDirectory, VyxumSettingsFile.FileName)));
         services.AddSingleton(provider => new SetupState(
             dataDirectory,
