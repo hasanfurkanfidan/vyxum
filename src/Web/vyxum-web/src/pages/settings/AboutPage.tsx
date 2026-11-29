@@ -4,6 +4,7 @@ import { NetworkError } from '../../lib/api';
 import { formatDateTime } from '../../lib/format';
 import { getSetupStatus, type SetupStatus } from '../../lib/setup';
 import { BackupsSection } from '../../components/backups/BackupsSection';
+import { SupportBundleSection } from '../../components/support/SupportBundleSection';
 import { PageHeader } from '../../shell/PageHeader';
 import '../../styles/devices.css';
 
@@ -98,6 +99,7 @@ export function AboutPage() {
         </dl>
       </section>
       <BackupsSection />
+      <SupportBundleSection />
       <section className="section" aria-label={t('setup.UpdateTitle')}>
         <h2 className="devices__section-title">{t('setup.UpdateTitle')}</h2>
         <p className="about__note">{t('setup.UpdateNote')}</p>

@@ -1,0 +1,19 @@
+/* Support bundle section of Settings > About. Colors come only from the theme tokens. */
+.support {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.support__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.support__done {
+  color: var(--color-positive);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}

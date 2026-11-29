@@ -18,6 +18,16 @@ export function jsonResponse(body: unknown, status = 200): Response {
 /** Sample strings per culture, as the host would merge them from the resource files. */
 export const sampleStrings: Record<'tr' | 'en', Record<string, string>> = {
   tr: {
+    'support.Title': 'Destek paketi',
+    'support.Lead': 'Bir sorun mu var ve bayiniz ayrıntı mı istiyor? Bir destek paketi oluşturun ve dosyayı ona gönderin.',
+    'support.Contents': 'Pakette sürüm, ayarlar (parolalar ve anahtarlar çıkarılır), modüllerin, lisansın ve cihazların durumu ve son uyarılar bulunur. Tartım kaydı, ürün listesi ve veritabanı bulunmaz.',
+    'support.Create': 'Destek paketi oluştur',
+    'support.Creating': 'Oluşturuluyor…',
+    'support.Created': 'Destek paketi {0} adıyla kaydedildi. Bu dosyayı bayinize gönderin.',
+    'support.Failed': 'Destek paketi oluşturulamadı.',
+    'support.RemoteNote': 'Destek paketi yalnızca Vyxum\'un kurulu olduğu bilgisayarda oluşturulabilir.',
+    'support.LocalOnly': 'Bu işlem yalnızca Vyxum\'un kurulu olduğu bilgisayarda yapılabilir.',
+    'support.NotAllowed': 'Destek paketi oluşturma yetkiniz yok.',
     'backup.Title': 'Yedekler',
     'backup.Lead': 'Vyxum kayıtlarınızı her gece kopyalar ve en yeni kopyaları burada tutar. Bunlardan herhangi birine geri dönebilirsiniz.',
     'backup.NightlyOn': 'Her gece saat {0} otomatik yedek alınır. En yeni {1} yedek saklanır.',
@@ -657,6 +667,16 @@ export const sampleStrings: Record<'tr' | 'en', Record<string, string>> = {
     'devices.DiscoveryFailed': 'Arama tamamlanamadı. Yeniden deneyin.',
   },
   en: {
+    'support.Title': 'Support bundle',
+    'support.Lead': 'Something is wrong and your dealer asks for details? Create a support bundle and send the file to them.',
+    'support.Contents': 'The bundle holds the version, the settings (passwords and keys are removed), the state of modules, license and devices, and recent warnings. It holds no weighing records, no product list and no database.',
+    'support.Create': 'Create support bundle',
+    'support.Creating': 'Creating…',
+    'support.Created': 'The support bundle was saved as {0}. Send this file to your dealer.',
+    'support.Failed': 'The support bundle could not be created.',
+    'support.RemoteNote': 'The support bundle can only be created on the computer where Vyxum is installed.',
+    'support.LocalOnly': 'This can only be done on the computer where Vyxum is installed.',
+    'support.NotAllowed': 'You are not allowed to create a support bundle.',
     'backup.Title': 'Backups',
     'backup.Lead': 'Vyxum copies your records every night and keeps the newest copies here. You can go back to any of them.',
     'backup.NightlyOn': 'Automatic backup every night at {0}. The newest {1} backups are kept.',
@@ -1399,6 +1419,7 @@ export function installFakeApi(options: FakeApiOptions = {}) {
     'GET /api/ui/modules': () => jsonResponse(modules),
     'GET /api/setup/status': () => jsonResponse(setupStatus()),
     'GET /api/backups': () => jsonResponse(backupList()),
+    'GET /api/support': () => jsonResponse({ canCreate: true }),
     'GET /api/ui/strings': () => {
       const culture = readCultureCookie() ?? 'tr';
       return jsonResponse({ culture, strings: sampleStrings[culture] });
